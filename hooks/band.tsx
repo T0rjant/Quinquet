@@ -184,7 +184,10 @@ export async function drawBand($: $, e: ResolveInput<'AbovePrompt'>) {
 
   const rows: RenderChildren[] = []
 
-  // Stats
+  // Stats: the big gauges get their own row, the small figures go up beside Quinquet.
+  let topSmall: RenderChildren[] = []
+  let topDetails: RenderChildren[] = []
+
   if (prefs.blocks.stats) {
     // Big gauges on top (limits, context), small figures under them.
     const big: RenderChildren[] = []
@@ -300,41 +303,39 @@ export async function drawBand($: $, e: ResolveInput<'AbovePrompt'>) {
       )
     }
 
-    if (isGraphic) {
-      // The small figures centred, their explanations on the right as the pointer passes.
-      rows.push(
-        <Box key="stats-small" flexDirection="row" alignItems="center" gap="md">
-          <Box flexGrow={1} width={0} />
-          <Box flexDirection="row" flexWrap="wrap" justifyContent="center" gap="md">
-            {small}
-          </Box>
-          <Box flexGrow={1} width={0} position="relative" minHeight={3}>
-            {details}
-          </Box>
-        </Box>,
-      )
-    } else if (small.length > 0) {
-      rows.push(
-        <Box key="stats-small" flexDirection="row" flexWrap="wrap" justifyContent="center" gap="md">
-          {small}
-        </Box>,
-      )
-    }
+    topSmall = small
+    topDetails = details
   }
 
-  // Quinquet sits on top of everything, and the Afficher settings can hide it.
-  if (prefs.blocks.mascotte) {
-    const mascot = mascotState(u, now)
+  // The top row: Quinquet and its line, then cost, cache and session beside it,
+  // and the explanation of whatever the pointer is on at the right.
+  const mascot = prefs.blocks.mascotte ? mascotState(u, now) : null
+
+  if (mascot !== null || topSmall.length > 0) {
     rows.unshift(
-      <Box key="mascot" flexDirection="row" alignItems="center" gap="sm">
-        {Svg !== undefined && isGraphic && (
-          <Svg source={mascotSvg(mascot.mood)} alt={`Quinquet, la mascotte : ${mascot.line}`} width={44} height={50} />
+      <Box key="top" flexDirection="row" flexWrap={isGraphic ? 'nowrap' : 'wrap'} alignItems="center" gap="md">
+        {mascot !== null && (
+          <Box key="mascot" flexDirection="row" alignItems="center" gap="sm" flexShrink={1}>
+            {Svg !== undefined && isGraphic && (
+              <Svg source={mascotSvg(mascot.mood)} alt={`Quinquet, la mascotte : ${mascot.line}`} width={44} height={50} />
+            )}
+            <Box {...(isGraphic ? { borderStyle: 'round', borderDimColor: true } : {})} paddingX="sm" flexShrink={1}>
+              <Text dimColor wrap="wrap">
+                {isGraphic ? mascot.line : `Quinquet · ${mascot.line}`}
+              </Text>
+            </Box>
+          </Box>
         )}
-        <Box {...(isGraphic ? { borderStyle: 'round', borderDimColor: true } : {})} paddingX="sm" flexShrink={1}>
-          <Text dimColor wrap="wrap">
-            {isGraphic ? mascot.line : `Quinquet · ${mascot.line}`}
-          </Text>
-        </Box>
+        {topSmall.length > 0 && (
+          <Box flexDirection="row" gap="md">
+            {topSmall}
+          </Box>
+        )}
+        {isGraphic && (
+          <Box flexGrow={1} width={0} position="relative" minHeight={3}>
+            {topDetails}
+          </Box>
+        )}
       </Box>,
     )
   }
