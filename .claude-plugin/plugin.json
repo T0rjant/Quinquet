@@ -1,0 +1,25 @@
+{
+  "name": "quinquet",
+  "version": "0.5.0",
+  "description": "Quinquet keeps an eye on Claude Code: your 5-hour and weekly limits in plain sight, a lamp mascot that reacts to them, seven themes, saved profiles and one-click shortcuts.",
+  "types": "./types/index.d.ts",
+  "keywords": [
+    "claude-code",
+    "claude-code-plugin",
+    "theme",
+    "usage",
+    "rate-limits",
+    "statusline",
+    "dashboard",
+    "mascot",
+    "productivity",
+    "french"
+  ],
+  "author": {
+    "name": "T0rjant",
+    "url": "https://github.com/T0rjant"
+  },
+  "homepage": "https://github.com/T0rjant/quinquet",
+  "repository": "https://github.com/T0rjant/quinquet",
+  "license": "MIT"
+}

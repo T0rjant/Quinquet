@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 310" width="1280" height="310">
+<rect width="1280" height="310" rx="28" fill="#0c1015"/>
+<g transform="translate(89.6 34) scale(2.2)">
+<defs>
+<radialGradient id="q-glow-m0" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#a9b0ba" stop-opacity="0.55"/><stop offset="1" stop-color="#a9b0ba" stop-opacity="0"/></radialGradient>
+<linearGradient id="q-brass-m0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3c45a"/><stop offset="1" stop-color="#c98a1e"/></linearGradient>
+</defs>
+<circle cx="32" cy="18" r="17" fill="url(#q-glow-m0)"><animate attributeName="r" values="15;18;15" dur="2.4s" repeatCount="indefinite"/></circle>
+<path fill="#a9b0ba" d="M32 5 C37 12 39 16 39 20 C39 25 36 28 32 28 C28 28 25 25 25 20 C25 16 27 12 32 5 Z">
+<animate attributeName="d" dur="2.4s" repeatCount="indefinite" values="M32 5 C37 12 39 16 39 20 C39 25 36 28 32 28 C28 28 25 25 25 20 C25 16 27 12 32 5 Z;M31 4 C36 11 39 16 38.5 20 C38.5 25 36 28 32 28 C28 28 25.5 25 25.5 20 C25.5 15 28 11 31 4 Z;M32 5 C37 12 39 16 39 20 C39 25 36 28 32 28 C28 28 25 25 25 20 C25 16 27 12 32 5 Z"/>
+</path>
+<path fill="#e6e9ee" d="M32 14 C34.5 18 35.5 20 35.5 22 C35.5 24.5 34 26 32 26 C30 26 28.5 24.5 28.5 22 C28.5 20 29.5 18 32 14 Z"/>
+<rect x="21" y="17" width="22" height="25" rx="9" fill="#ffffff" fill-opacity="0.08" stroke="#9aa3ad" stroke-width="1.6"/>
+<rect x="18" y="39" width="28" height="4" rx="2" fill="#a8741a"/>
+<rect x="11" y="42" width="42" height="24" rx="12" fill="url(#q-brass-m0)" stroke="#a8741a" stroke-width="1.4"/>
+<ellipse cx="25" cy="51" rx="5.2" ry="2.4" fill="#fff"></ellipse><ellipse cx="25.8" cy="51.8" rx="2.6" ry="1.4" fill="#1d2430"></ellipse><ellipse cx="39" cy="51" rx="5.2" ry="2.4" fill="#fff"></ellipse><ellipse cx="39.8" cy="51.8" rx="2.6" ry="1.4" fill="#1d2430"></ellipse>
+<circle cx="18.5" cy="58" r="2.6" fill="#ff8f8f" fill-opacity="0.45"/><circle cx="45.5" cy="58" r="2.6" fill="#ff8f8f" fill-opacity="0.45"/>
+<path d="M29 59 h6" stroke="#5b3a12" stroke-width="1.8" stroke-linecap="round"/>
+<rect x="21" y="65" width="22" height="5" rx="2.5" fill="#a8741a"/>
+</g>
+<text x="160.0" y="236" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#e6eaf0" text-anchor="middle">En attente</text>
+<text x="160.0" y="274" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#8b96a5" text-anchor="middle">Waiting for figures</text>
+<g transform="translate(409.6 34) scale(2.2)">
+<defs>
+<radialGradient id="q-glow-m1" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#f6b73c" stop-opacity="0.55"/><stop offset="1" stop-color="#f6b73c" stop-opacity="0"/></radialGradient>
+<linearGradient id="q-brass-m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3c45a"/><stop offset="1" stop-color="#c98a1e"/></linearGradient>
+</defs>
+<circle cx="32" cy="18" r="17" fill="url(#q-glow-m1)"><animate attributeName="r" values="15;18;15" dur="1.6s" repeatCount="indefinite"/></circle>
+<path fill="#f6b73c" d="M32 5 C37 12 39 16 39 20 C39 25 36 28 32 28 C28 28 25 25 25 20 C25 16 27 12 32 5 Z">
+<animate attributeName="d" dur="1.6s" repeatCount="indefinite" values="M32 5 C37 12 39 16 39 20 C39 25 36 28 32 28 C28 28 25 25 25 20 C25 16 27 12 32 5 Z;M31 4 C36 11 39 16 38.5 20 C38.5 25 36 28 32 28 C28 28 25.5 25 25.5 20 C25.5 15 28 11 31 4 Z;M32 5 C37 12 39 16 39 20 C39 25 36 28 32 28 C28 28 25 25 25 20 C25 16 27 12 32 5 Z"/>
+</path>
+<path fill="#fff1c2" d="M32 14 C34.5 18 35.5 20 35.5 22 C35.5 24.5 34 26 32 26 C30 26 28.5 24.5 28.5 22 C28.5 20 29.5 18 32 14 Z"/>
+<rect x="21" y="17" width="22" height="25" rx="9" fill="#ffffff" fill-opacity="0.08" stroke="#9aa3ad" stroke-width="1.6"/>
+<rect x="18" y="39" width="28" height="4" rx="2" fill="#a8741a"/>
+<rect x="11" y="42" width="42" height="24" rx="12" fill="url(#q-brass-m1)" stroke="#a8741a" stroke-width="1.4"/>
+<ellipse cx="25" cy="51" rx="5.2" ry="5.6" fill="#fff"><animate attributeName="ry" values="5.6;5.6;0.5;5.6" keyTimes="0;0.93;0.96;1" dur="4.5s" repeatCount="indefinite"/></ellipse><ellipse cx="25.8" cy="51.6" rx="2.6" ry="2.9" fill="#1d2430"><animate attributeName="ry" values="2.9;2.9;0.3;2.9" keyTimes="0;0.93;0.96;1" dur="4.5s" repeatCount="indefinite"/></ellipse><ellipse cx="39" cy="51" rx="5.2" ry="5.6" fill="#fff"><animate attributeName="ry" values="5.6;5.6;0.5;5.6" keyTimes="0;0.93;0.96;1" dur="4.5s" repeatCount="indefinite"/></ellipse><ellipse cx="39.8" cy="51.6" rx="2.6" ry="2.9" fill="#1d2430"><animate attributeName="ry" values="2.9;2.9;0.3;2.9" keyTimes="0;0.93;0.96;1" dur="4.5s" repeatCount="indefinite"/></ellipse>
+<circle cx="18.5" cy="58" r="2.6" fill="#ff8f8f" fill-opacity="0.45"/><circle cx="45.5" cy="58" r="2.6" fill="#ff8f8f" fill-opacity="0.45"/>
+<path d="M27.5 57.5 q4.5 4.5 9 0" fill="none" stroke="#5b3a12" stroke-width="1.8" stroke-linecap="round"/>
+<rect x="21" y="65" width="22" height="5" rx="2.5" fill="#a8741a"/>
+</g>
+<text x="480.0" y="236" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#e6eaf0" text-anchor="middle">Tout roule</text>
+<text x="480.0" y="274" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#8b96a5" text-anchor="middle">All good, under 60 %</text>
+<g transform="translate(729.6 34) scale(2.2)">
+<defs>
+<radialGradient id="q-glow-m2" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff8a3d" stop-opacity="0.55"/><stop offset="1" stop-color="#ff8a3d" stop-opacity="0"/></radialGradient>
+<linearGradient id="q-brass-m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3c45a"/><stop offset="1" stop-color="#c98a1e"/></linearGradient>
+</defs>
+<circle cx="32" cy="18" r="17" fill="url(#q-glow-m2)"><animate attributeName="r" values="15;18;15" dur="1s" repeatCount="indefinite"/></circle>
+<path fill="#ff8a3d" d="M32 5 C37 12 39 16 39 20 C39 25 36 28 32 28 C28 28 25 25 25 20 C25 16 27 12 32 5 Z">
+<animate attributeName="d" dur="1s" repeatCount="indefinite" values="M32 5 C37 12 39 16 39 20 C39 25 36 28 32 28 C28 28 25 25 25 20 C25 16 27 12 32 5 Z;M31 4 C36 11 39 16 38.5 20 C38.5 25 36 28 32 28 C28 28 25.5 25 25.5 20 C25.5 15 28 11 31 4 Z;M32 5 C37 12 39 16 39 20 C39 25 36 28 32 28 C28 28 25 25 25 20 C25 16 27 12 32 5 Z"/>
+</path>
+<path fill="#ffd9a8" d="M32 14 C34.5 18 35.5 20 35.5 22 C35.5 24.5 34 26 32 26 C30 26 28.5 24.5 28.5 22 C28.5 20 29.5 18 32 14 Z"/>
+<rect x="21" y="17" width="22" height="25" rx="9" fill="#ffffff" fill-opacity="0.08" stroke="#9aa3ad" stroke-width="1.6"/>
+<rect x="18" y="39" width="28" height="4" rx="2" fill="#a8741a"/>
+<rect x="11" y="42" width="42" height="24" rx="12" fill="url(#q-brass-m2)" stroke="#a8741a" stroke-width="1.4"/>
+<ellipse cx="25" cy="51" rx="5.2" ry="5.6" fill="#fff"><animate attributeName="ry" values="5.6;5.6;0.5;5.6" keyTimes="0;0.93;0.96;1" dur="4.5s" repeatCount="indefinite"/></ellipse><ellipse cx="25.8" cy="51.6" rx="2.6" ry="2.9" fill="#1d2430"><animate attributeName="ry" values="2.9;2.9;0.3;2.9" keyTimes="0;0.93;0.96;1" dur="4.5s" repeatCount="indefinite"/></ellipse><ellipse cx="39" cy="51" rx="5.2" ry="5.6" fill="#fff"><animate attributeName="ry" values="5.6;5.6;0.5;5.6" keyTimes="0;0.93;0.96;1" dur="4.5s" repeatCount="indefinite"/></ellipse><ellipse cx="39.8" cy="51.6" rx="2.6" ry="2.9" fill="#1d2430"><animate attributeName="ry" values="2.9;2.9;0.3;2.9" keyTimes="0;0.93;0.96;1" dur="4.5s" repeatCount="indefinite"/></ellipse>
+<circle cx="18.5" cy="58" r="2.6" fill="#ff8f8f" fill-opacity="0.45"/><circle cx="45.5" cy="58" r="2.6" fill="#ff8f8f" fill-opacity="0.45"/>
+<path d="M28 59 q4 -1.6 8 0" fill="none" stroke="#5b3a12" stroke-width="1.8" stroke-linecap="round"/>
+<rect x="21" y="65" width="22" height="5" rx="2.5" fill="#a8741a"/>
+</g>
+<text x="800.0" y="236" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#e6eaf0" text-anchor="middle">Ça chauffe</text>
+<text x="800.0" y="274" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#8b96a5" text-anchor="middle">Getting busy, 60 to 85 %</text>
+<g transform="translate(1049.6 34) scale(2.2)">
+<defs>
+<radialGradient id="q-glow-m3" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff4d4f" stop-opacity="0.55"/><stop offset="1" stop-color="#ff4d4f" stop-opacity="0"/></radialGradient>
+<linearGradient id="q-brass-m3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3c45a"/><stop offset="1" stop-color="#c98a1e"/></linearGradient>
+</defs>
+<circle cx="32" cy="18" r="17" fill="url(#q-glow-m3)"><animate attributeName="r" values="15;18;15" dur="0.5s" repeatCount="indefinite"/></circle>
+<path fill="#ff4d4f" d="M32 5 C37 12 39 16 39 20 C39 25 36 28 32 28 C28 28 25 25 25 20 C25 16 27 12 32 5 Z">
+<animate attributeName="d" dur="0.5s" repeatCount="indefinite" values="M32 5 C37 12 39 16 39 20 C39 25 36 28 32 28 C28 28 25 25 25 20 C25 16 27 12 32 5 Z;M31 4 C36 11 39 16 38.5 20 C38.5 25 36 28 32 28 C28 28 25.5 25 25.5 20 C25.5 15 28 11 31 4 Z;M32 5 C37 12 39 16 39 20 C39 25 36 28 32 28 C28 28 25 25 25 20 C25 16 27 12 32 5 Z"/>
+</path>
+<path fill="#ffc2c2" d="M32 14 C34.5 18 35.5 20 35.5 22 C35.5 24.5 34 26 32 26 C30 26 28.5 24.5 28.5 22 C28.5 20 29.5 18 32 14 Z"/>
+<rect x="21" y="17" width="22" height="25" rx="9" fill="#ffffff" fill-opacity="0.08" stroke="#9aa3ad" stroke-width="1.6"/>
+<rect x="18" y="39" width="28" height="4" rx="2" fill="#a8741a"/>
+<rect x="11" y="42" width="42" height="24" rx="12" fill="url(#q-brass-m3)" stroke="#a8741a" stroke-width="1.4"/>
+<ellipse cx="25" cy="51" rx="5.2" ry="5.6" fill="#fff"><animate attributeName="ry" values="5.6;5.6;0.5;5.6" keyTimes="0;0.93;0.96;1" dur="4.5s" repeatCount="indefinite"/></ellipse><ellipse cx="25" cy="51.6" rx="2.6" ry="2.9" fill="#1d2430"><animate attributeName="ry" values="2.9;2.9;0.3;2.9" keyTimes="0;0.93;0.96;1" dur="4.5s" repeatCount="indefinite"/></ellipse><ellipse cx="39" cy="51" rx="5.2" ry="5.6" fill="#fff"><animate attributeName="ry" values="5.6;5.6;0.5;5.6" keyTimes="0;0.93;0.96;1" dur="4.5s" repeatCount="indefinite"/></ellipse><ellipse cx="39" cy="51.6" rx="2.6" ry="2.9" fill="#1d2430"><animate attributeName="ry" values="2.9;2.9;0.3;2.9" keyTimes="0;0.93;0.96;1" dur="4.5s" repeatCount="indefinite"/></ellipse>
+<circle cx="18.5" cy="58" r="2.6" fill="#ff8f8f" fill-opacity="0.45"/><circle cx="45.5" cy="58" r="2.6" fill="#ff8f8f" fill-opacity="0.45"/>
+<ellipse cx="32" cy="59" rx="2.4" ry="2.8" fill="#5b3a12"/>
+<rect x="21" y="65" width="22" height="5" rx="2.5" fill="#a8741a"/>
+</g>
+<text x="1120.0" y="236" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#e6eaf0" text-anchor="middle">Doucement !</text>
+<text x="1120.0" y="274" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#8b96a5" text-anchor="middle">Slow down, 85 % and up</text>
+</svg>

@@ -1,0 +1,13 @@
+{
+  "name": "quinquet",
+  "owner": {
+    "name": "T0rjant"
+  },
+  "plugins": [
+    {
+      "name": "quinquet",
+      "source": "./",
+      "description": "Quinquet keeps an eye on Claude Code: your 5-hour and weekly limits in plain sight, a lamp mascot that reacts to them, seven themes, saved profiles and one-click shortcuts."
+    }
+  ]
+}
