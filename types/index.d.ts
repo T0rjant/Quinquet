@@ -12,6 +12,7 @@ export type GaugeStyle = 'natif' | 'blocs' | 'fin' | 'points' | 'carres'
 export type ShortcutId = 'continuer' | 'simplifier' | 'resumer' | 'verifier' | 'plan' | 'tests'
 
 export type Blocks = {
+  mascotte: boolean
   stats: boolean
   raccourcis: boolean
   git: boolean

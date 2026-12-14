@@ -4,6 +4,7 @@
 
 <p align="center">
   <b>Your 5-hour and weekly limits in plain sight, a mascot that reacts to them, seven themes and one-click shortcuts for Claude Code.</b><br>
+  Made by <a href="https://github.com/T0rjant">T0rjant</a> ·
   <a href="README.fr.md">Lire en français</a> ·
   <a href="#install">Install</a> ·
   <a href="#privacy-and-security">Privacy and security</a>
@@ -49,7 +50,7 @@ The interface is in French for now. An English interface is planned.
   <img src="assets/moods.svg" alt="Quinquet's four moods: waiting, all good under 60 %, getting busy between 60 and 85 %, slow down above 85 %" width="100%">
 </p>
 
-Quinquet watches your limits first and the context second. Its flame turns orange from 60 % and red from 85 %, and it blinks now and then.
+Quinquet sits at the top of the band. It watches your limits first and the context second. Its flame turns orange from 60 % and red from 85 %, and it blinks now and then. You can hide it in Settings > Afficher > Mascotte.
 
 ## Seven themes
 
@@ -158,6 +159,6 @@ Quinquet is an independent community project. It is not made, endorsed or suppor
 
 ## License
 
-[MIT](LICENSE) © T0rjant
+[MIT](LICENSE) © [T0rjant](https://github.com/T0rjant)
 
 <sub>Keywords: Claude Code plugin, Claude Code theme, Claude Code usage limits, 5-hour limit, weekly limit, rate limit tracker, context window, token usage, status bar, dashboard, mascot, productivity, prompt shortcuts, Anthropic Claude desktop app customization.</sub>

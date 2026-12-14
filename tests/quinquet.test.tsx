@@ -419,3 +419,16 @@ test('the 5-hour and weekly limits come first, with their percent and reset in s
   expect((await ui.find({ type: 'Text', text: /^réinit\. dim\. / })) === undefined).toBe(false)
   await ui.unmount()
 })
+
+test('Quinquet sits on top of the band, and the settings can hide it', async ($, on) => {
+  engine(on)
+  await $.session.start(SESSION)
+  await $.command.run({ ...RUN, command: 'quinquet', args: '' })
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
+
+  expect((await ui.find({ type: 'Svg' })) === undefined).toBe(false)
+  expect((await ui.find({ type: 'Link' })) === undefined).toBe(false)
+  await ui.press({ key: 'set-block-mascotte' })
+  expect(await ui.find({ type: 'Svg' })).toBeUndefined()
+  await ui.unmount()
+})

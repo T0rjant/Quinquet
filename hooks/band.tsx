@@ -34,7 +34,7 @@ export const COMPACT_AT = 70
 
 const themeLabel = (choice: ThemeChoice) => (choice === 'aucun' ? "Celui de l'app" : THEMES[choice].label)
 
-const BLOCK_LABELS: Record<keyof Blocks, string> = { stats: 'Chiffres', raccourcis: 'Raccourcis', git: 'Git', favoris: 'Favoris' }
+const BLOCK_LABELS: Record<keyof Blocks, string> = { mascotte: 'Mascotte', stats: 'Chiffres', raccourcis: 'Raccourcis', git: 'Git', favoris: 'Favoris' }
 const STAT_LABELS: Record<keyof StatParts, string> = { contexte: 'Contexte', limites: 'Limites 5 h et hebdo', cout: 'Coût', cache: 'Cache', duree: 'Durée' }
 const ALERT_LABELS: Record<keyof Alerts, string> = { contexte: 'Contexte presque plein', limites: 'Limite bientôt atteinte', cache: 'Cache qui expire' }
 /** What each alert says when it fires, shown as an example from the settings. */
@@ -57,7 +57,7 @@ export async function drawBand($: $, e: ResolveInput<'AbovePrompt'>) {
   const ownProfiles = await readProfiles($)
   const startup = await readStartup($)
   const now = tick > 0 ? tick : await $.clock.now()
-  const { Box, Button, Input, Progress, Text } = ui
+  const { Box, Button, Input, Link, Progress, Text } = ui
   const Svg = 'Svg' in ui ? ui.Svg : undefined
   const isGraphic = surface !== 'terminal'
   const ctx = u?.ctxPercent ?? null
@@ -292,9 +292,6 @@ export async function drawBand($: $, e: ResolveInput<'AbovePrompt'>) {
       details.push(detail('time', 'Temps écoulé depuis le début de cette session.'))
     }
 
-    const mascot = mascotState(u, now)
-    const hasFigures = big.length + small.length > 0
-
     if (big.length > 0) {
       rows.push(
         <Box key="stats-big" flexDirection="row" flexWrap="wrap" gap="md">
@@ -304,19 +301,10 @@ export async function drawBand($: $, e: ResolveInput<'AbovePrompt'>) {
     }
 
     if (isGraphic) {
-      // Quinquet on the left, the small figures in the middle, explanations on the right.
+      // The small figures centred, their explanations on the right as the pointer passes.
       rows.push(
         <Box key="stats-small" flexDirection="row" alignItems="center" gap="md">
-          <Box flexGrow={1} width={0} flexDirection="row" alignItems="center" gap="sm">
-            {Svg !== undefined && (
-              <Svg source={mascotSvg(mascot.mood)} alt={`Quinquet, la mascotte : ${mascot.line}`} width={44} height={50} />
-            )}
-            <Box borderStyle="round" borderDimColor paddingX="sm" flexShrink={1}>
-              <Text dimColor wrap="wrap">
-                {hasFigures ? mascot.line : 'Aucun chiffre choisi : ouvre les Réglages pour en ajouter.'}
-              </Text>
-            </Box>
-          </Box>
+          <Box flexGrow={1} width={0} />
           <Box flexDirection="row" flexWrap="wrap" justifyContent="center" gap="md">
             {small}
           </Box>
@@ -325,13 +313,30 @@ export async function drawBand($: $, e: ResolveInput<'AbovePrompt'>) {
           </Box>
         </Box>,
       )
-    } else if (small.length > 0 || !hasFigures) {
+    } else if (small.length > 0) {
       rows.push(
         <Box key="stats-small" flexDirection="row" flexWrap="wrap" justifyContent="center" gap="md">
-          {hasFigures ? small : <Text dimColor>Aucun chiffre choisi : ouvre les Réglages pour en ajouter.</Text>}
+          {small}
         </Box>,
       )
     }
+  }
+
+  // Quinquet sits on top of everything, and the Afficher settings can hide it.
+  if (prefs.blocks.mascotte) {
+    const mascot = mascotState(u, now)
+    rows.unshift(
+      <Box key="mascot" flexDirection="row" alignItems="center" gap="sm">
+        {Svg !== undefined && isGraphic && (
+          <Svg source={mascotSvg(mascot.mood)} alt={`Quinquet, la mascotte : ${mascot.line}`} width={44} height={50} />
+        )}
+        <Box {...(isGraphic ? { borderStyle: 'round', borderDimColor: true } : {})} paddingX="sm" flexShrink={1}>
+          <Text dimColor wrap="wrap">
+            {isGraphic ? mascot.line : `Quinquet · ${mascot.line}`}
+          </Text>
+        </Box>
+      </Box>,
+    )
   }
 
   // Shortcuts, favourites and the buttons that show when they help
@@ -398,7 +403,12 @@ export async function drawBand($: $, e: ResolveInput<'AbovePrompt'>) {
     rows.push(
       <Box key="settings" flexDirection="column" gap="sm" paddingY="sm" {...(isGraphic ? { borderStyle: 'round', borderDimColor: true, paddingX: 'sm' } : {})}>
         <Box flexDirection="row" justifyContent="space-between" alignItems="center">
-          <Text bold>Réglages de Quinquet</Text>
+          <Box flexDirection="row" alignItems="center" gap="sm">
+            <Text bold>Réglages de Quinquet</Text>
+            <Text dimColor>
+              · réalisé par <Link href="https://github.com/T0rjant" label="T0rjant" />
+            </Text>
+          </Box>
           <Box flexDirection="row" gap="sm">
             <Button
               key="set-reset"

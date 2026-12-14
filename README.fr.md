@@ -4,6 +4,7 @@
 
 <p align="center">
   <b>Tes limites 5 h et hebdo bien en vue, une mascotte qui y réagit, sept thèmes et des raccourcis en un clic pour Claude Code.</b><br>
+  Réalisé par <a href="https://github.com/T0rjant">T0rjant</a> ·
   <a href="README.md">Read in English</a> ·
   <a href="#installation">Installation</a> ·
   <a href="#vie-privée-et-sécurité">Vie privée et sécurité</a>
@@ -40,7 +41,7 @@ La barre d'utilisation de Claude Code est petite et passe facilement inaperçue.
   <img src="assets/moods.svg" alt="Les quatre humeurs de Quinquet : en attente, tout roule sous 60 %, ça chauffe entre 60 et 85 %, doucement au-delà de 85 %" width="100%">
 </p>
 
-Quinquet surveille d'abord tes limites, puis le contexte. Sa flamme devient orange dès 60 % et rouge dès 85 %, et il cligne des yeux de temps en temps.
+Quinquet est tout en haut de la bande. Il surveille d'abord tes limites, puis le contexte. Sa flamme devient orange dès 60 % et rouge dès 85 %, et il cligne des yeux de temps en temps. Tu peux le masquer dans Réglages > Afficher > Mascotte.
 
 ## Sept thèmes
 
@@ -131,4 +132,4 @@ Quinquet est un projet communautaire indépendant. Il n'est ni créé, ni approu
 
 ## Licence
 
-[MIT](LICENSE) © T0rjant
+[MIT](LICENSE) © [T0rjant](https://github.com/T0rjant)

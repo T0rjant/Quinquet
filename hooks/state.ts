@@ -22,7 +22,7 @@ export const DEFAULT_PREFS: Prefs = {
   textSize: 'normal',
   band: 'complet',
   gauge: 'blocs',
-  blocks: { stats: true, raccourcis: true, git: true, favoris: true },
+  blocks: { mascotte: true, stats: true, raccourcis: true, git: true, favoris: true },
   stats: { contexte: true, limites: true, cout: true, cache: false, duree: false },
   alerts: { contexte: true, limites: true, cache: false },
   shortcuts: ['continuer', 'simplifier', 'resumer'],
