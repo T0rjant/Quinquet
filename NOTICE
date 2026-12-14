@@ -1,0 +1,31 @@
+Quinquet
+Créé par T0rjant (https://github.com/T0rjant).
+Copyright (C) 2026 T0rjant
+
+Ce programme est un logiciel libre : vous pouvez le redistribuer et/ou le modifier
+selon les termes de la GNU General Public License telle que publiée par la
+Free Software Foundation, version 3 de la licence ou (à votre choix) toute
+version ultérieure. Voir le fichier LICENSE.
+
+Ce programme est distribué dans l'espoir qu'il sera utile, mais SANS AUCUNE
+GARANTIE, sans même la garantie implicite de QUALITÉ MARCHANDE ou d'ADÉQUATION
+À UN USAGE PARTICULIER.
+
+Éléments graphiques
+  La mascotte Quinquet, le logo (docs/logo.svg), l'icône (.claude-plugin/icon.svg),
+  la bannière (docs/banner.svg) et les illustrations du dossier docs ont été créés
+  par T0rjant pour Quinquet et sont distribués sous la même licence (GPL-3.0).
+  Le nom et la mascotte sont décrits dans TRADEMARK.md.
+
+Fichier fourni par Claude Code
+  hooks/make-colors.js (et hooks/make-colors.d.ts) est le générateur de palettes
+  fourni par le kit de création de plugins de Claude Code, pour être copié tel quel
+  dans un plugin. Il n'est pas couvert par la licence GPL de Quinquet et reste
+  soumis aux conditions d'Anthropic.
+
+Dépendances
+  Aucune. Quinquet n'utilise que ce que Claude Code fournit à ses plugins.
+
+Marques
+  Claude et Claude Code sont des marques d'Anthropic. Quinquet est un projet
+  indépendant et n'est affilié ni à Anthropic ni à aucune autre société.

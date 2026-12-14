@@ -1,7 +1,9 @@
 {
   "name": "quinquet",
+  "description": "Quinquet by Torjant: Claude Code limits in plain sight, a lamp mascot, themes and shortcuts.",
   "owner": {
-    "name": "T0rjant"
+    "name": "Torjant",
+    "url": "https://github.com/T0rjant"
   },
   "plugins": [
     {

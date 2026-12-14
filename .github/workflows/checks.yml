@@ -1,0 +1,42 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Lecture seule: cette verification ne modifie rien.
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Manifests are valid JSON
+        run: |
+          python3 -m json.tool .claude-plugin/plugin.json > /dev/null
+          python3 -m json.tool .claude-plugin/marketplace.json > /dev/null
+          python3 -m json.tool hooks/hooks.json > /dev/null
+
+      - name: No network access in the plugin
+        run: |
+          if grep -rnE 'fetch\(|XMLHttpRequest|WebSocket|EventSource|navigator\.sendBeacon|\$\.(http|net|web)\b' hooks/; then
+            echo "A network call was found in hooks/. Quinquet must stay offline."
+            exit 1
+          fi
+
+      - name: Only read-only git commands are run
+        run: |
+          unexpected=$(grep -nE 'process\.run\(' hooks/*.ts hooks/*.tsx | grep -vE "\['git', '(rev-parse|status|rev-list)'" || true)
+          if [ -n "$unexpected" ]; then
+            echo "$unexpected"
+            echo "Only git rev-parse, git status and git rev-list may be run."
+            exit 1
+          fi

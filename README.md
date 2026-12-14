@@ -1,164 +1,222 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="Quinquet, a small lamp mascot with big eyes, next to the words: Keep an eye on your Claude Code limits" width="100%">
+  <img src="docs/banner.svg" alt="Quinquet, une petite lampe mascotte aux grands yeux : garde un œil sur tes limites Claude Code" width="100%">
+</p>
+
+<p align="center"><b>by <a href="https://github.com/T0rjant">Torjant</a></b></p>
+
+<p align="center">
+  <b>Tes limites Claude Code bien en vue, une mascotte qui veille, sept thèmes et des raccourcis en un clic. Gratuit, sans pistage.</b><br>
+  <i>Your Claude Code limits in plain sight, a mascot that keeps watch, seven themes and one-click shortcuts. Free, no tracking.</i>
 </p>
 
 <p align="center">
-  <b>Your 5-hour and weekly limits in plain sight, a mascot that reacts to them, seven themes and one-click shortcuts for Claude Code.</b><br>
-  Made by <a href="https://github.com/T0rjant">T0rjant</a> ·
-  <a href="README.fr.md">Lire en français</a> ·
-  <a href="#install">Install</a> ·
-  <a href="#privacy-and-security">Privacy and security</a>
+  <a href="https://github.com/T0rjant/Quinquet/releases/latest"><img src="https://img.shields.io/github/v/release/T0rjant/Quinquet?label=version&color=e5a740" alt="Version"></a>
+  <a href="https://github.com/T0rjant/Quinquet/actions/workflows/checks.yml"><img src="https://github.com/T0rjant/Quinquet/actions/workflows/checks.yml/badge.svg" alt="Vérifications"></a>
+  <img src="https://img.shields.io/badge/Claude%20Code-plugin-d97757" alt="Plugin Claude Code">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL--3.0-e5a740" alt="Licence GPL-3.0"></a>
+  <img src="https://img.shields.io/badge/pistage-aucun-2fd18b" alt="Aucun pistage">
+  <img src="https://img.shields.io/badge/r%C3%A9seau-aucun-2fd18b" alt="Aucun accès réseau">
 </p>
 
+**Quinquet** est un plugin pour Claude Code créé par [**T0rjant**](https://github.com/T0rjant). J'en avais marre de la petite barre d'utilisation, trop discrète et trop basique. Quinquet met l'essentiel juste sous la conversation, en grand : ce qu'il reste de ton forfait, quand il se réinitialise, où en est le contexte. Tout se règle à la souris, sans commande à retenir. Il est **gratuit, libre et open source**, sans compte et sans pistage.
+
+> Un *quinquet*, c'est une vieille lampe à huile, et « ouvrir ses quinquets », c'est ouvrir les yeux. La mascotte est une petite lampe qui garde un œil sur tes limites pour toi.
+
+<p align="center"><a href="#installer">Installer</a> · <a href="#fonctions">Fonctions</a> · <a href="#sécurité-et-vie-privée">Sécurité</a> · <a href="#in-english">English</a></p>
+
 <p align="center">
-  <img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-d97757">
-  <img alt="100% local" src="https://img.shields.io/badge/data-100%25%20local-2fd18b">
-  <img alt="No network" src="https://img.shields.io/badge/network-none-2fd18b">
-  <img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue">
+  <img src="docs/band.svg" alt="La bande Quinquet : la mascotte, le coût, le cache et la durée de session, les grandes jauges des limites 5 h et hebdo et du contexte, les raccourcis et les réglages" width="100%">
 </p>
+
+## Installer
+
+Ça prend 2 minutes. Il te faut juste l'**app Claude** sur ton ordinateur (Mac ou Windows), avec son onglet **Code**.
+
+### La méthode la plus simple : demande-le à Claude
+
+1. Ouvre l'app **Claude** et clique sur l'onglet **Code**.
+2. Ouvre une conversation, n'importe laquelle.
+3. Copie cette phrase, colle-la dans la barre de saisie et envoie-la :
+
+   ```
+   Installe le plugin Quinquet avec cette commande : claude plugin install quinquet --marketplace T0rjant/Quinquet
+   ```
+
+4. Claude te demande s'il peut lancer la commande : accepte.
+5. Quand c'est fini, tape `/reload-plugins` puis Entrée. Tu peux aussi simplement ouvrir une nouvelle conversation.
+6. C'est tout : la bande Quinquet apparaît juste au-dessus de la barre de saisie, avec la mascotte en haut.
+
+### Les autres méthodes
+
+- **Dans une conversation**, tape cette commande puis Entrée :
+
+  ```
+  /plugin install quinquet --marketplace T0rjant/Quinquet
+  ```
+
+- **Dans un terminal :**
+
+  ```bash
+  claude plugin install quinquet --marketplace T0rjant/Quinquet
+  ```
+
+Il faut Claude Code 2.1.275 ou plus récent. L'app Claude se met à jour toute seule.
+
+### Tes premiers pas
+
+1. **Regarde la bande.** Tes limites 5 h et hebdo apparaissent avec la première réponse de Claude. Passe la souris sur un chiffre pour avoir son explication.
+2. **Clique sur Réglages** (ou appuie sur `r`). Tout se fait en cliquant.
+3. **Choisis un thème.** Au départ, Quinquet garde le look d'origine de l'app : à toi d'essayer Dev, Néon, Glacier...
+4. **Enregistre ta config.** En haut des réglages, dans **Mes profils**, clique sur **Enregistrer**. Mets-le **par défaut** et toutes tes conversations démarrent avec.
+
+### Mettre à jour ou désinstaller
+
+Demande-le à Claude (« Mets à jour le plugin Quinquet », « Désinstalle le plugin Quinquet »), ou dans un terminal :
+
+```bash
+claude plugin update quinquet@quinquet
+```
+
+```bash
+claude plugin uninstall quinquet@quinquet
+```
+
+### Rien ne s'affiche ?
+
+- Tape `/reload-plugins`, ou ouvre une nouvelle conversation.
+- Tu as masqué la bande ? Clique sur le petit bouton **Quinquet › afficher**, ou tape `/quinquet on`.
+- Ça ne marche toujours pas ? Ouvre une [issue](../../issues) avec ta version de Claude Code (`claude --version`).
+
+## Fonctions
+
+| Partie | Ce que ça fait |
+| --- | --- |
+| Mascotte | Quinquet est en haut de la bande. Sa flamme et sa tête changent avec ton utilisation, et il te dit en une phrase où tu en es |
+| Limites | Limite 5 h et limite hebdo : jauge, pourcentage et heure de réinitialisation, visibles sans cliquer |
+| Contexte | Jauge qui change de couleur **et** de mot (large, se remplit, presque plein). Un bouton **Compacter** apparaît dès 70 % |
+| Petits chiffres | Coût estimé, cache, durée de la session. Une explication en clair au survol |
+| Raccourcis | Continuer, Plus simple, Résumer, Vérifier, Faire un plan, Lancer les tests, Copier la réponse. Ils écrivent dans la barre **sans envoyer** |
+| Favoris | Écris un prompt une fois, il devient un bouton (8 au maximum) |
+| Git | Ta branche, les fichiers à valider, les commits à pousser |
+| Profils | Enregistre ta config (« Profil 1 » ou le nom de ton choix), recharge-la en un clic, mets-en une par défaut |
+| Synchro | Un changement fait dans une conversation arrive dans les autres en moins de 30 secondes |
+| Alertes | Une notification, une seule fois : contexte à 80 %, limite à 90 %, cache qui va expirer |
+| Clic droit | Sur du texte : Expliquer, Traduire, Citer. Sur du code : Expliquer ce code |
+| Clavier | `1` à `9` raccourcis · `c` compacter · `y` copier · `t` thème suivant · `r` réglages |
+
+### La mascotte
+
+<p align="center">
+  <img src="docs/moods.svg" alt="Les quatre humeurs de Quinquet : en attente, tout roule sous 60 %, ça chauffe entre 60 et 85 %, doucement au-delà de 85 %" width="100%">
+</p>
+
+Quinquet surveille d'abord tes limites, puis le contexte. Sa flamme devient orange dès 60 % et rouge dès 85 %, et il cligne des yeux de temps en temps. Tu peux le masquer dans **Réglages > Afficher > Mascotte**.
+
+### Sept thèmes
+
+<p align="center">
+  <img src="docs/themes.svg" alt="Les sept thèmes côte à côte : Dev, Encre, Néon, Sauge, Ambre, Glacier et Focus" width="100%">
+</p>
+
+| Thème | Ambiance |
+| --- | --- |
+| **Dev** | graphite et vert menthe, grille de points, tes messages en police de code |
+| **Encre** | papier crème le jour, bleu nuit le soir, serif pour lire longtemps |
+| **Néon** | nuit violette, horizon animé, bulles lumineuses |
+| **Sauge** | vert doux et calme, bulles très arrondies |
+| **Ambre** | vieux terminal ambre, tout en monospace, lignes de balayage |
+| **Glacier** | bleu froid, cartes nettes, dégradé |
+| **Focus** | noir et blanc à fort contraste, zéro décor |
+
+Chaque thème règle les couleurs, les polices, la forme des messages, un fond et de petits sons. La taille du texte se règle en trois crans : petit, normal ou grand.
+
+## Sécurité et vie privée
+
+Quinquet sert juste à rendre Claude Code plus agréable. Il ne prend rien.
+
+- **Aucun accès réseau.** Le code n'appelle jamais internet, une API ou un serveur. Une vérification automatique le contrôle à chaque modification du code.
+- **Aucun pistage.** Pas de compte, pas de statistiques, pas de télémétrie.
+- **Tes données restent chez toi.** Réglages, profils et favoris sont rangés dans le stockage local des plugins de Claude Code, sur ton ordinateur.
+- **Git en lecture seule.** Les seuls programmes lancés sont trois commandes Git qui ne font que lire (`git rev-parse`, `git status`, `git rev-list`). Les boutons Commit et Pousser écrivent seulement une suggestion dans ta barre de saisie.
+- **Rien n'est envoyé à ta place.** Les raccourcis remplissent la barre de saisie et n'appuient jamais sur Entrée.
+- **Le coût est une estimation** calculée sur ton ordinateur avec les prix publics. Ce n'est pas ta facture.
+- **Un code lisible.** Environ 2 200 lignes de TypeScript, sans dépendance ni compilation. Tout est dans [`hooks/`](hooks).
+
+Les détails sont dans [SECURITY.md](SECURITY.md) et [PRIVACY.md](PRIVACY.md).
+
+## Commandes (pour qui préfère taper)
+
+```
+/quinquet                              ouvre les réglages
+/quinquet <thème>                      ex. /quinquet glacier
+/quinquet suivant | aucun              thème suivant | look d'origine de l'app
+/quinquet taille petit|normal|grand
+/quinquet jauge natif|blocs|fin|points|carres
+/quinquet on | masquer                 affiche ou masque la bande
+/quinquet bande complet|compact|masque
+/quinquet favori <texte>               ajoute un prompt favori
+/quinquet profil <nom>                 charge un profil
+/quinquet profil sauver <nom>          enregistre tes réglages actuels
+/quinquet profil supprimer <nom>
+/quinquet profil defaut <nom>          chaque conversation démarre avec ce profil
+/quinquet reset                        tout remettre par défaut
+```
+
+## Structure
+
+```
+.claude-plugin/   manifeste, catalogue d'installation, icône
+hooks/            le plugin : register.tsx (branchements), band.tsx (la bande),
+                  mascot.ts (la mascotte), state.ts (réglages et profils),
+                  themes.ts (les thèmes), format.ts, actions.ts, look.ts
+types/            types de l'état
+tests/            tests (claude plugin test .)
+docs/             bannière, logo, illustrations
+```
+
+## Feuille de route
+
+- Interface en anglais
+- Rythme d'utilisation : « à ce rythme, tu atteins 100 % vers 23 h »
+- Une astuce du jour en cliquant sur la mascotte
+
+Les idées sont bienvenues dans les [Issues](../../issues).
+
+## Contribuer
+
+Lis [CONTRIBUTING.md](CONTRIBUTING.md). En bref : aucun accès réseau, aucune action envoyée à la place de l'utilisateur, et `claude plugin test .` doit passer. Merci de respecter le [code de conduite](CODE_OF_CONDUCT.md).
+
+## Créateur
+
+Quinquet est conçu et maintenu par [**T0rjant**](https://github.com/T0rjant). Les contributions sont les bienvenues, voir ci-dessus.
+
+## Licence
+
+© 2026 T0rjant. Le code est sous [GNU GPL v3](LICENSE). Tu peux l'utiliser, l'étudier, le modifier et le redistribuer, à condition de garder la même licence et de publier tes modifications. Le nom et la mascotte sont décrits dans [TRADEMARK.md](TRADEMARK.md), et les mentions sont dans [NOTICE](NOTICE).
+
+Quinquet est un projet indépendant. Il n'est ni créé, ni approuvé, ni soutenu par Anthropic. Claude et Claude Code sont des marques d'Anthropic.
 
 ---
 
-The usage bar in Claude Code is small and easy to miss. **Quinquet** puts what matters under the conversation, big and readable. You see how much of your plan is left, when it resets and how full the context is, without opening a menu. Everything is changed with the mouse. There are no commands to learn.
+### In English
 
-> *Quinquet* is an old French oil lamp, and *ouvrir ses quinquets* means "open your eyes". The mascot is a little lamp that keeps an eye on your limits for you.
+**Quinquet** is a free, open-source plugin for Claude Code by [**T0rjant**](https://github.com/T0rjant). It shows what matters under the conversation, big and readable:
 
-## What you get
+- your **5-hour and weekly limits**, each with a gauge, a percentage and the reset time;
+- the **context**, with a Compact button from 70 %, plus the cost, cache and session time;
+- **Quinquet**, a little lamp mascot whose flame and face react to your usage;
+- **seven themes**, saved **profiles** with a default one, **one-click shortcuts**, favourite prompts, Git status, gentle alerts and right-click helpers.
 
-<p align="center">
-  <img src="assets/band.svg" alt="The Quinquet band: big gauges for the 5-hour limit, the weekly limit and the context, then cost, cache and session time, the mascot, shortcut buttons and the theme and settings controls" width="100%">
-</p>
-
-- **Limits first.** The 5-hour and weekly limits get a gauge, a percentage and the reset time, all visible without a click.
-- **A mascot that reacts.** Quinquet's flame and face change with your usage, and it tells you in one short sentence.
-- **Context at a glance.** The gauge changes colour *and* wording (large, filling up, almost full), and a **Compact** button appears from 70 %.
-- **Cost, cache and session time** in small pills. Hover any pill for a plain explanation.
-- **One-click shortcuts.** Continue, Simpler, Summarise, Check, Plan, Run the tests, Copy the last answer. They write into the prompt box *without sending*, so you stay in control.
-- **Favourite prompts.** Type a prompt once and it becomes a button, up to 8.
-- **Git at a glance.** Shows your branch, the files left to commit and the commits left to push.
-- **Saved profiles.** Save your setup as "Profile 1", or give it a name, and load it in one click. Pick one as the **default** and every session starts with it.
-- **In sync everywhere.** A change made in one session reaches your other open sessions within 30 seconds.
-- **Gentle alerts.** You get a notification once when the context reaches 80 %, when a limit reaches 90 % or when the cache is about to expire.
-- **Right-click helpers.** On selected text: Explain, Translate, Quote. On code: Explain this code.
-- **Keyboard.** `1` to `9` for shortcuts, `c` to compact, `y` to copy, `t` for the next theme, `r` for settings.
-
-The interface is in French for now. An English interface is planned.
-
-## The mascot
-
-<p align="center">
-  <img src="assets/moods.svg" alt="Quinquet's four moods: waiting, all good under 60 %, getting busy between 60 and 85 %, slow down above 85 %" width="100%">
-</p>
-
-Quinquet sits at the top of the band. It watches your limits first and the context second. Its flame turns orange from 60 % and red from 85 %, and it blinks now and then. You can hide it in Settings > Afficher > Mascotte.
-
-## Seven themes
-
-<p align="center">
-  <img src="assets/themes.svg" alt="The seven themes side by side: Dev, Encre, Neon, Sauge, Ambre, Glacier and Focus" width="100%">
-</p>
-
-| Theme | Mood |
-|---|---|
-| **Dev** | graphite and mint green, dot grid, your messages in a code font |
-| **Encre** | cream paper by day, midnight blue at night, serif for long reading |
-| **Néon** | violet night with an animated horizon and glowing bubbles |
-| **Sauge** | soft calm green with very round bubbles |
-| **Ambre** | old amber terminal, all monospace, scan lines |
-| **Glacier** | cold blue with crisp cards and a gradient |
-| **Focus** | high-contrast black and white, no decoration |
-
-Each theme sets the colours, the fonts, the message shapes, a background and small sounds. Text size comes in three steps: small, normal or large. Quinquet starts with **the app's own look**, so you can discover the rest at your own pace.
-
-## Install
-
-You need the Claude Code desktop app, or Claude Code in a terminal, version 2.1.275 or later.
-
-Type this in Claude Code:
+**Install in two minutes.** Open the Claude app, go to the **Code** tab, open any conversation and send:
 
 ```
-/plugin install quinquet --marketplace T0rjant/quinquet
+Install the Quinquet plugin with this command: claude plugin install quinquet --marketplace T0rjant/Quinquet
 ```
 
-Or from a terminal:
+Accept when Claude asks to run it, then type `/reload-plugins`. You can also type `/plugin install quinquet --marketplace T0rjant/Quinquet` in a conversation, or run `claude plugin install quinquet --marketplace T0rjant/Quinquet` in a terminal. Claude Code 2.1.275 or later is required.
 
-```bash
-claude plugin marketplace add T0rjant/quinquet
-```
+**Private by design.** No network access, no tracking and no account. Your data stays on your computer. The only programs it runs are three read-only Git commands. See [SECURITY.md](SECURITY.md) and [PRIVACY.md](PRIVACY.md).
 
-```bash
-claude plugin install quinquet@quinquet
-```
+The interface is in French for now, and an English interface is on the roadmap. © 2026 T0rjant, licensed under GPL-3.0. Quinquet is an independent project, not affiliated with or endorsed by Anthropic.
 
-Then open a new session, or type `/reload-plugins` in an open one. Click **Réglages** in the band, or type `/quinquet`, to set everything up.
-
-To update: `claude plugin update quinquet@quinquet`. To remove: `claude plugin uninstall quinquet@quinquet`.
-
-## Privacy and security
-
-Quinquet only makes Claude Code nicer to use. It takes nothing from you.
-
-- **No network at all.** The code never calls the internet, an API or a server. No analytics, no tracking and no telemetry.
-- **Your data stays on your computer.** Settings, profiles and favourites go into Claude Code's local plugin storage. Nothing leaves your machine.
-- **Read-only Git.** The only programs Quinquet runs are three read-only Git commands: `git rev-parse`, `git status` and `git rev-list`. Commit and Push only write a suggestion into your prompt box. Nothing runs until you send it yourself.
-- **Nothing is sent for you.** Shortcuts fill the prompt box and never press Enter.
-- **The cost is an estimate.** It is computed locally from public prices. It is not your bill.
-- **Readable code.** About 2,200 lines of TypeScript, no dependencies and no build step. Everything is in [`hooks/`](hooks).
-
-See [SECURITY.md](SECURITY.md) for how to report a problem.
-
-## Commands, for those who prefer typing
-
-```
-/quinquet                              open the settings
-/quinquet <theme>                      e.g. /quinquet glacier
-/quinquet suivant | aucun              next theme | the app's own look
-/quinquet taille petit|normal|grand    text size
-/quinquet jauge natif|blocs|fin|points|carres
-/quinquet on | masquer                 show or hide the band
-/quinquet bande complet|compact|masque
-/quinquet favori <text>                add a favourite prompt
-/quinquet profil <name>                load a profile
-/quinquet profil sauver <name>         save your current settings
-/quinquet profil supprimer <name>
-/quinquet profil defaut <name>         every session starts with this profile
-/quinquet reset                        back to defaults
-```
-
-## Project layout
-
-```
-.claude-plugin/plugin.json       manifest
-.claude-plugin/marketplace.json  lets Claude Code install it from this repository
-hooks/register.tsx               wiring: session, command, alerts, Git, right-click menu
-hooks/band.tsx                   the band: gauges, mascot, shortcuts, Git, settings
-hooks/mascot.ts                  Quinquet: moods and drawing
-hooks/state.ts                   preferences, profiles and shared state
-hooks/themes.ts                  the seven themes
-hooks/format.ts                  numbers, times and gauges
-hooks/actions.ts                 what the buttons do
-hooks/look.ts                    applies a theme
-hooks/make-colors.js             palette generator supplied by Claude Code
-types/index.d.ts                 state types
-tests/quinquet.test.tsx          tests
-```
-
-## Contributing
-
-Issues and pull requests are welcome. Before you open a pull request:
-
-```bash
-claude plugin validate .
-```
-
-```bash
-claude plugin test .
-```
-
-Quinquet is an independent community project. It is not made, endorsed or supported by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic.
-
-## License
-
-[MIT](LICENSE) © [T0rjant](https://github.com/T0rjant)
-
-<sub>Keywords: Claude Code plugin, Claude Code theme, Claude Code usage limits, 5-hour limit, weekly limit, rate limit tracker, context window, token usage, status bar, dashboard, mascot, productivity, prompt shortcuts, Anthropic Claude desktop app customization.</sub>
+<sub>Keywords: Claude Code plugin, Claude Code theme, Claude Code usage limits, 5-hour limit, weekly limit, rate limit tracker, context window, token usage, status bar, dashboard, mascot, productivity, prompt shortcuts, Claude desktop app customization, plugin Claude Code français.</sub>
