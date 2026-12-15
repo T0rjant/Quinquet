@@ -1,6 +1,6 @@
 import type { RenderChildren, ResolveInput } from 'claude-code'
 
-import type { Alerts, Blocks, GaugeStyle, Prefs, ShortcutId, StatParts, TextSize, ThemeChoice } from '../types'
+import type { Alerts, GaugeStyle, MascotPlace, ModuleId, ShortcutId, TextSize, ThemeChoice } from '../types'
 import { closePanel, compact, copyLastAnswer, fillPrompt, nextTheme, setTextSize, setTheme, useProfile } from './actions'
 import { bar, clockTime, GAUGE_LABELS, kilo, levelWord, limitName, limitRank, money, short, span, tone, until } from './format'
 import {
@@ -19,7 +19,9 @@ import {
   readNow,
   readPanel,
   readPrefs,
+  readSelected,
   readUsage,
+  setSelected,
   SHORTCUT_ORDER,
   SHORTCUTS,
   togglePanel,
@@ -27,6 +29,7 @@ import {
 } from './state'
 import { ORDER, THEMES } from './themes'
 import { applyTheme } from './look'
+import { addModule, DEFAULT_LAYOUT, FIXED, hasModule, moveModule, MODULES, removedModules, removeModule, type Direction } from './layout'
 import { mascotState, mascotSvg } from './mascot'
 
 /** The context fill at which the Compact button shows. */
@@ -34,8 +37,19 @@ export const COMPACT_AT = 70
 
 const themeLabel = (choice: ThemeChoice) => (choice === 'aucun' ? "Celui de l'app" : THEMES[choice].label)
 
-const BLOCK_LABELS: Record<keyof Blocks, string> = { mascotte: 'Mascotte', stats: 'Chiffres', raccourcis: 'Raccourcis', git: 'Git', favoris: 'Favoris' }
-const STAT_LABELS: Record<keyof StatParts, string> = { contexte: 'Contexte', limites: 'Limites 5 h et hebdo', cout: 'Coût', cache: 'Cache', duree: 'Durée' }
+/** How much of a row each figure takes: a gauge, or a small figure. */
+const FIGURES: Partial<Record<ModuleId, number>> = { limite5h: 3, limiteHebdo: 3, contexte: 3, cout: 1, cache: 1, session: 1 }
+const MASCOT_PLACES: { id: MascotPlace; label: string }[] = [
+  { id: 'cote', label: 'À droite, hors de la bande' },
+  { id: 'bande', label: 'Dans la bande, en haut à droite' },
+  { id: 'aucune', label: 'Masquée' },
+]
+const MOVES: { direction: Direction; label: string }[] = [
+  { direction: 'gauche', label: '◀ Avant' },
+  { direction: 'droite', label: 'Après ▶' },
+  { direction: 'haut', label: '▲ Ligne du dessus' },
+  { direction: 'bas', label: '▼ Ligne du dessous' },
+]
 const ALERT_LABELS: Record<keyof Alerts, string> = { contexte: 'Contexte presque plein', limites: 'Limite bientôt atteinte', cache: 'Cache qui expire' }
 /** What each alert says when it fires, shown as an example from the settings. */
 export const ALERT_EXAMPLES: Record<keyof Alerts, string> = {
@@ -63,22 +77,6 @@ export async function drawBand($: $, e: ResolveInput<'AbovePrompt'>) {
   const ctx = u?.ctxPercent ?? null
 
   // ---------- small parts ----------
-
-  /** A pill: a short title over one value, with its detail shown on hover. */
-  const pill = (id: string, title: string, value: RenderChildren) => (
-    <Box
-      key={`pill-${id}`}
-      flexDirection="column"
-      paddingX="sm"
-      {...(isGraphic ? { borderStyle: 'round', borderDimColor: true } : {})}
-      hover={{ scope: `quinquet-${id}`, borderDimColor: false }}
-    >
-      <Text size="caption" dimColor>
-        {title.toUpperCase()}
-      </Text>
-      {value}
-    </Box>
-  )
 
   /** The detail of a pill, hidden until the pointer is on that pill. */
   const detail = (id: string, text: string) => (
@@ -129,11 +127,10 @@ export async function drawBand($: $, e: ResolveInput<'AbovePrompt'>) {
     </Box>
   )
 
-  const toggle = <K extends 'blocks' | 'stats' | 'alerts'>(group: K, name: keyof Prefs[K] & string) => async () => {
-    await changePrefs($, p => ({ ...p, [group]: { ...p[group], [name]: !(p[group] as Record<string, boolean>)[name] } }))
-  }
-
   // ---------- the band itself ----------
+
+  const layout = prefs.layout
+  const shows = (id: ModuleId) => hasModule(layout, id)
 
   const toolbar = (
     <Box key="toolbar" flexDirection="row" gap="md" alignItems="center">
@@ -156,24 +153,38 @@ export async function drawBand($: $, e: ResolveInput<'AbovePrompt'>) {
     </Box>
   )
 
-  if (prefs.band === 'compact' && panel !== 'reglages') {
-    const bits = [
-      ...(prefs.stats.limites
-        ? [...(u?.limits ?? [])]
-            .sort((x, y) => limitRank(x.kind) - limitRank(y.kind))
-            .map(l => {
-              const at = clockTime(l.resetsAt, now)
+  const limits = [...(u?.limits ?? [])].sort((x, y) => limitRank(x.kind) - limitRank(y.kind))
+  const limitsOf = (id: 'limite5h' | 'limiteHebdo') => limits.filter(l => (limitRank(l.kind) === 0) === (id === 'limite5h'))
 
-              return `${limitName(l.kind)} ${Math.round(l.percentUsed)} %${at !== null ? ` (réinit. ${at})` : ''}`
-            })
-        : []),
-      prefs.stats.contexte && ctx !== null ? `Contexte ${ctx} %` : null,
-      prefs.stats.cout && u?.usd != null ? money(u.usd) : null,
-      git !== null && prefs.blocks.git ? `${git.branch}${git.changed > 0 ? ` · ${git.changed} modifiés` : ''}` : null,
-    ].filter((bit): bit is string => typeof bit === 'string')
+  if (prefs.band === 'compact' && panel !== 'reglages') {
+    // One line, in the order of the layout.
+    const bitsOf = (id: ModuleId): string[] => {
+      if (id === 'limite5h' || id === 'limiteHebdo') {
+        return limitsOf(id).map(l => {
+          const at = clockTime(l.resetsAt, now)
+
+          return `${limitName(l.kind)} ${Math.round(l.percentUsed)} %${at !== null ? ` (réinit. ${at})` : ''}`
+        })
+      }
+
+      if (id === 'contexte') {
+        return ctx !== null ? [`Contexte ${ctx} %`] : []
+      }
+
+      if (id === 'cout') {
+        return u?.usd != null ? [money(u.usd)] : []
+      }
+
+      if (id === 'git') {
+        return git !== null ? [`${git.branch}${git.changed > 0 ? ` · ${git.changed} modifiés` : ''}`] : []
+      }
+
+      return []
+    }
+    const bits = layout.flat().flatMap(bitsOf)
 
     return (
-      <Box flexDirection="row" alignItems="center" justifyContent="space-between" gap="sm">
+      <Box flexDirection="row" alignItems="center" justifyContent="space-between" gap="sm" paddingTop="sm">
         <Text dimColor wrap="truncate-end">
           {bits.length > 0 ? bits.join('   ·   ') : 'Quinquet · en attente des premiers chiffres'}
         </Text>
@@ -182,204 +193,166 @@ export async function drawBand($: $, e: ResolveInput<'AbovePrompt'>) {
     )
   }
 
-  const rows: RenderChildren[] = []
+  // While the Layout settings move a module, it stands out in the band too.
+  const picked = panel === 'reglages' ? await readSelected($) : null
 
-  // Stats: the big gauges get their own row, the small figures go up beside Quinquet.
-  let topSmall: RenderChildren[] = []
-  let topDetails: RenderChildren[] = []
+  /** A pill: a short title over one value, with its detail shown on hover. */
+  const pill = (module: ModuleId, id: string, title: string, value: RenderChildren) => (
+    <Box
+      key={`pill-${id}`}
+      flexDirection="column"
+      paddingX="sm"
+      {...(isGraphic ? { borderStyle: 'round', ...(picked === module ? { borderColor: 'claude' as const } : { borderDimColor: true }) } : {})}
+      hover={{ scope: `quinquet-${id}`, borderDimColor: false }}
+    >
+      <Text size="caption" dimColor>
+        {title.toUpperCase()}
+      </Text>
+      {value}
+    </Box>
+  )
 
-  if (prefs.blocks.stats) {
-    // Big gauges on top (limits, context), small figures under them.
-    const big: RenderChildren[] = []
-    const small: RenderChildren[] = []
-    const details: RenderChildren[] = []
+  /** What each module draws, and the details its pills show on hover. */
+  const parts: Partial<Record<ModuleId, RenderChildren[]>> = {}
+  const details: RenderChildren[] = []
 
-    // The plan's limits come first: they are what stops the work.
-    if (prefs.stats.limites && (u?.limits ?? []).length === 0) {
-      big.push(pill('lim', 'Limites', <Text dimColor>pas encore de chiffre</Text>))
+  for (const id of ['limite5h', 'limiteHebdo'] as const) {
+    if (!shows(id)) {
+      continue
+    }
+    const own = limitsOf(id)
+
+    if (own.length === 0) {
+      const name = id === 'limite5h' ? 'Limite 5 h' : 'Limite hebdo'
+      parts[id] = [pill(id, id, name, <Text dimColor>pas encore de chiffre</Text>)]
       details.push(
         detail(
-          'lim',
-          "Ta limite de 5 heures et ta limite hebdomadaire arrivent avec une réponse de Claude. Sans abonnement, il n'y en a pas.",
+          id,
+          `Ta ${id === 'limite5h' ? 'limite de 5 heures' : 'limite hebdomadaire'} arrive avec une réponse de Claude. Sans abonnement, il n'y en a pas.`,
         ),
       )
+      continue
     }
-
-    if (prefs.stats.limites) {
-      const limits = [...(u?.limits ?? [])].sort((x, y) => limitRank(x.kind) - limitRank(y.kind))
-
-      for (const l of limits) {
-        const id = `lim-${l.kind}`
-        const name = limitName(l.kind)
-        const used = Math.round(l.percentUsed)
-        const left = until(l.resetsAt, now)
-        const at = clockTime(l.resetsAt, now)
-        big.push(
-          pill(
-            id,
-            name,
-            <Box flexDirection="row" gap="sm" alignItems="center">
-              {gauge(used, prefs.gauge, `${name} utilisée`)}
-              <Text bold color={tone(used)}>{`${used} %`}</Text>
-              {at !== null && <Text dimColor>{`réinit. ${at}`}</Text>}
-            </Box>,
-          ),
-        )
-        details.push(
-          detail(
-            id,
-            `${l.kind === 'five_hour' ? 'Part de ton forfait utilisée sur les 5 dernières heures.' : l.kind === 'seven_day' ? 'Part de ton forfait utilisée cette semaine, tous modèles.' : "Part de ta limite déjà utilisée."}${at !== null ? ` Réinitialisation ${at.includes('.') ? 'le ' : 'à '}${at}${left !== null ? ` (dans ${left})` : ''}.` : ''}`,
-          ),
-        )
-      }
-    }
-
-    if (prefs.stats.contexte) {
-      big.push(
-        pill(
-          'ctx',
-          'Contexte',
-          ctx === null ? (
-            <Text dimColor>en attente</Text>
-          ) : (
-            <Box flexDirection="row" gap="sm" alignItems="center">
-              {gauge(ctx, prefs.gauge, 'Contexte utilisé')}
-              <Text bold color={tone(ctx)}>{`${ctx} %`}</Text>
-              <Text dimColor>{levelWord(ctx)}</Text>
-            </Box>
-          ),
-        ),
-      )
+    parts[id] = own.map(l => {
+      const key = `lim-${l.kind}`
+      const name = limitName(l.kind)
+      const used = Math.round(l.percentUsed)
+      const left = until(l.resetsAt, now)
+      const at = clockTime(l.resetsAt, now)
       details.push(
         detail(
-          'ctx',
-          ctx === null || u === null
-            ? "La mémoire de la conversation. Le chiffre arrive avec la prochaine réponse."
-            : `Mémoire de la conversation : ${u.ctxTokens === null ? `${ctx} %` : `${kilo(u.ctxTokens)} sur ${kilo(u.ctxWindow)}`} utilisés. Dès ${COMPACT_AT} %, un bouton Compacter apparaît pour faire de la place.`,
+          key,
+          `${l.kind === 'five_hour' ? 'Part de ton forfait utilisée sur les 5 dernières heures.' : l.kind === 'seven_day' ? 'Part de ton forfait utilisée cette semaine, tous modèles.' : 'Part de ta limite déjà utilisée.'}${at !== null ? ` Réinitialisation ${at.includes('.') ? 'le ' : 'à '}${at}${left !== null ? ` (dans ${left})` : ''}.` : ''}`,
         ),
       )
-    }
 
-    if (prefs.stats.cout) {
-      small.push(pill('cost', 'Coût', u?.usd != null ? <Text bold>{money(u.usd)}</Text> : <Text dimColor>en attente</Text>))
-      details.push(
-        detail(
-          'cost',
-          "Estimation calculée sur ton ordinateur avec les prix publics, pas ta facture. Avec un abonnement, ce qui est compris dans le forfait n'est pas facturé en plus.",
-        ),
-      )
-    }
-
-    if (prefs.stats.cache) {
-      const warm = u?.cacheWarm ?? null
-      const left = u?.cacheExpiresAt == null ? null : span(u.cacheExpiresAt - now)
-      small.push(
-        pill(
-          'cache',
-          'Cache',
-          warm === null ? (
-            <Text dimColor>en attente</Text>
-          ) : (
-            <Text bold color={warm && left !== null ? 'success' : 'subtle'}>
-              {warm && left !== null ? `actif · ${left}` : 'expiré'}
-            </Text>
-          ),
-        ),
-      )
-      details.push(detail('cache', 'Le cache rend la réponse suivante plus rapide et moins chère. Il expire après quelques minutes sans message.'))
-    }
-
-    if (prefs.stats.duree) {
-      const elapsed = u?.startedAt == null ? 'en attente' : (span(now - u.startedAt) ?? '1 min')
-      small.push(pill('time', 'Session', <Text bold>{elapsed}</Text>))
-      details.push(detail('time', 'Temps écoulé depuis le début de cette session.'))
-    }
-
-    if (big.length > 0) {
-      rows.push(
-        <Box key="stats-big" flexDirection="row" flexWrap="wrap" gap="md">
-          {big}
+      return pill(
+        id,
+        key,
+        name,
+        <Box flexDirection="row" gap="sm" alignItems="center">
+          {gauge(used, prefs.gauge, `${name} utilisée`)}
+          <Text bold color={tone(used)}>{`${used} %`}</Text>
+          {at !== null && <Text dimColor>{`réinit. ${at}`}</Text>}
         </Box>,
-      )
-    }
-
-    topSmall = small
-    topDetails = details
-  }
-
-  // The top row: Quinquet and its line, then cost, cache and session beside it,
-  // and the explanation of whatever the pointer is on at the right.
-  const mascot = prefs.blocks.mascotte ? mascotState(u, now) : null
-
-  if (mascot !== null || topSmall.length > 0) {
-    rows.unshift(
-      <Box key="top" flexDirection="row" flexWrap={isGraphic ? 'nowrap' : 'wrap'} alignItems="center" gap="md">
-        {mascot !== null && (
-          <Box key="mascot" flexDirection="row" alignItems="center" gap="sm" flexShrink={1}>
-            {Svg !== undefined && isGraphic && (
-              <Svg source={mascotSvg(mascot.mood)} alt={`Quinquet, la mascotte : ${mascot.line}`} width={44} height={50} />
-            )}
-            <Box {...(isGraphic ? { borderStyle: 'round', borderDimColor: true } : {})} paddingX="sm" flexShrink={1}>
-              <Text dimColor wrap="wrap">
-                {isGraphic ? mascot.line : `Quinquet · ${mascot.line}`}
-              </Text>
-            </Box>
-          </Box>
-        )}
-        {topSmall.length > 0 && (
-          <Box flexDirection="row" gap="md">
-            {topSmall}
-          </Box>
-        )}
-        {isGraphic && (
-          <Box flexGrow={1} width={0} position="relative" minHeight={3}>
-            {topDetails}
-          </Box>
-        )}
-      </Box>,
-    )
-  }
-
-  // Shortcuts, favourites and the buttons that show when they help
-  const buttons: RenderChildren[] = []
-  let hotkey = 1
-  const nextHotkey = () => (hotkey <= 9 ? String(hotkey++) : undefined)
-
-  if (ctx !== null && ctx >= COMPACT_AT) {
-    buttons.push(<Button key="act-compact" label="Compacter" variant="primary" hotkey="c" onPress={() => compact($)} />)
-  }
-
-  if (prefs.blocks.raccourcis) {
-    for (const id of prefs.shortcuts) {
-      const key = nextHotkey()
-      buttons.push(
-        <Button key={`sc-${id}`} label={SHORTCUTS[id].label} {...(key === undefined ? {} : { hotkey: key })} onPress={() => fillPrompt($, SHORTCUTS[id].text)} />,
-      )
-    }
-    buttons.push(<Button key="act-copy" label="Copier la réponse" hotkey="y" onPress={press => copyLastAnswer($, press.surface)} />)
-  }
-
-  if (prefs.blocks.favoris) {
-    prefs.favorites.forEach((text, index) => {
-      const key = nextHotkey()
-      buttons.push(
-        <Button key={`fav-${index}`} label={`★ ${short(text)}`} {...(key === undefined ? {} : { hotkey: key })} onPress={() => fillPrompt($, text)} />,
       )
     })
   }
 
-  // Shortcuts on the left, Theme, Settings and Reduce at the right of the same row.
-  rows.push(
-    <Box key="shortcuts" flexDirection="row" alignItems="flex-start" justifyContent="space-between" gap="md">
-      <Box flexDirection="row" flexWrap="wrap" alignItems="center" columnGap="sm" rowGap="sm" flexShrink={1}>
-        {buttons}
-      </Box>
-      {toolbar}
-    </Box>,
-  )
+  const compactButton =
+    ctx !== null && ctx >= COMPACT_AT ? <Button key="act-compact" label="Compacter" variant="primary" hotkey="c" onPress={() => compact($)} /> : null
 
-  if (prefs.blocks.git && git !== null) {
-    rows.push(
+  if (shows('contexte')) {
+    parts.contexte = [
+      pill(
+        'contexte',
+        'ctx',
+        'Contexte',
+        ctx === null ? (
+          <Text dimColor>en attente</Text>
+        ) : (
+          <Box flexDirection="row" gap="sm" alignItems="center">
+            {gauge(ctx, prefs.gauge, 'Contexte utilisé')}
+            <Text bold color={tone(ctx)}>{`${ctx} %`}</Text>
+            <Text dimColor>{levelWord(ctx)}</Text>
+          </Box>
+        ),
+      ),
+      ...(compactButton === null ? [] : [compactButton]),
+    ]
+    details.push(
+      detail(
+        'ctx',
+        ctx === null || u === null
+          ? 'La mémoire de la conversation. Le chiffre arrive avec la prochaine réponse.'
+          : `Mémoire de la conversation : ${u.ctxTokens === null ? `${ctx} %` : `${kilo(u.ctxTokens)} sur ${kilo(u.ctxWindow)}`} utilisés. Dès ${COMPACT_AT} %, un bouton Compacter apparaît pour faire de la place.`,
+      ),
+    )
+  }
+
+  if (shows('cout')) {
+    parts.cout = [pill('cout', 'cost', 'Coût', u?.usd != null ? <Text bold>{money(u.usd)}</Text> : <Text dimColor>en attente</Text>)]
+    details.push(
+      detail(
+        'cost',
+        "Estimation calculée sur ton ordinateur avec les prix publics, pas ta facture. Avec un abonnement, ce qui est compris dans le forfait n'est pas facturé en plus.",
+      ),
+    )
+  }
+
+  if (shows('cache')) {
+    const warm = u?.cacheWarm ?? null
+    const left = u?.cacheExpiresAt == null ? null : span(u.cacheExpiresAt - now)
+    parts.cache = [
+      pill(
+        'cache',
+        'cache',
+        'Cache',
+        warm === null ? (
+          <Text dimColor>en attente</Text>
+        ) : (
+          <Text bold color={warm && left !== null ? 'success' : 'subtle'}>
+            {warm && left !== null ? `actif · ${left}` : 'expiré'}
+          </Text>
+        ),
+      ),
+    ]
+    details.push(detail('cache', 'Le cache rend la réponse suivante plus rapide et moins chère. Il expire après quelques minutes sans message.'))
+  }
+
+  if (shows('session')) {
+    const elapsed = u?.startedAt == null ? 'en attente' : (span(now - u.startedAt) ?? '1 min')
+    parts.session = [pill('session', 'time', 'Session', <Text bold>{elapsed}</Text>)]
+    details.push(detail('time', 'Temps écoulé depuis le début de cette session.'))
+  }
+
+  // Shortcuts and favourites: hotkeys 1 to 9, shortcuts first.
+  let hotkey = 1
+  const nextHotkey = () => (hotkey <= 9 ? String(hotkey++) : undefined)
+
+  if (shows('raccourcis')) {
+    parts.raccourcis = [
+      ...prefs.shortcuts.map(id => {
+        const key = nextHotkey()
+
+        return (
+          <Button key={`sc-${id}`} label={SHORTCUTS[id].label} {...(key === undefined ? {} : { hotkey: key })} onPress={() => fillPrompt($, SHORTCUTS[id].text)} />
+        )
+      }),
+      <Button key="act-copy" label="Copier la réponse" hotkey="y" onPress={press => copyLastAnswer($, press.surface)} />,
+    ]
+  }
+
+  if (shows('favoris') && prefs.favorites.length > 0) {
+    parts.favoris = prefs.favorites.map((text, index) => {
+      const key = nextHotkey()
+
+      return <Button key={`fav-${index}`} label={`★ ${short(text)}`} {...(key === undefined ? {} : { hotkey: key })} onPress={() => fillPrompt($, text)} />
+    })
+  }
+
+  if (shows('git') && git !== null) {
+    parts.git = [
       <Box key="git" flexDirection="row" flexWrap="wrap" alignItems="center" gap="sm">
         <Text size="caption" dimColor>
           GIT
@@ -396,10 +369,132 @@ export async function drawBand($: $, e: ResolveInput<'AbovePrompt'>) {
           <Button key="git-push" label="Pousser" plain dimColor onPress={() => fillPrompt($, 'Pousse mes commits sur le dépôt distant.')} />
         )}
       </Box>,
-    )
+    ]
   }
 
+  // Taken off with the context gauge, Compact still shows when it helps, beside the settings.
+  parts.outils = [...(compactButton !== null && !shows('contexte') ? [compactButton] : []), toolbar]
+
+  // Quinquet has a column of its own, at the right or the left, apart from the
+  // figures; the hover details show under it, where they have room.
+  const mascot = prefs.mascotte === 'bande' ? mascotState(u, now) : null
+
+  // The rows, as the person laid them out; the settings' buttons keep to the right.
+  // Without Quinquet's column, the details take the end of the row of figures that
+  // leaves the most room, a gauge counting for three small figures.
+  const drawn = layout.map(ids => ids.filter(id => (parts[id]?.length ?? 0) > 0))
+  const weights = drawn.map(ids =>
+    ids.some(id => FIGURES[id] !== undefined) ? ids.reduce((n, id) => n + (FIGURES[id] ?? 2) * (parts[id]?.length ?? 0), 0) : Infinity,
+  )
+  const lightest = weights.indexOf(Math.min(...weights))
+  const detailsRow = isGraphic && details.length > 0 && mascot === null ? (lightest >= 0 && weights[lightest] !== Infinity ? lightest : 0) : -1
+  const rows: RenderChildren[] = []
+
+  drawn.forEach((ids, index) => {
+    if (ids.length === 0) {
+      return
+    }
+    const items: RenderChildren[] = []
+    const isHost = index === detailsRow
+    const room = (key: string, withDetails: boolean) => (
+      <Box key={key} flexGrow={1} width={0} {...(withDetails ? { position: 'relative' as const, minHeight: 3, minWidth: 34 } : {})}>
+        {withDetails ? details : null}
+      </Box>
+    )
+    let isHosted = false
+
+    for (const id of ids) {
+      if (id === FIXED) {
+        items.push(room(`room-${index}`, isHost))
+        isHosted = isHost
+      }
+      items.push(...(parts[id] ?? []))
+    }
+
+    if (isHost && !isHosted) {
+      items.push(room(`room-${index}`, true))
+    }
+    rows.push(
+      <Box key={`row-${index}`} flexDirection="row" flexWrap="wrap" alignItems="center" columnGap="md" rowGap="sm">
+        {items}
+      </Box>,
+    )
+  })
+
+  const bandRows = rows.length
+
   // Settings
+  const chosen = picked !== null && hasModule(layout, picked) ? picked : null
+  const removed = removedModules(layout)
+  const layoutBlock = (
+    <Box
+      key="layout"
+      flexDirection="column"
+      gap="sm"
+      {...(isGraphic ? { borderStyle: 'round', borderColor: 'claude', paddingX: 'sm', paddingY: 'xs' } : {})}
+    >
+      <Box flexDirection="row" flexWrap="wrap" alignItems="center" columnGap="sm">
+        <Text bold>Disposition</Text>
+        <Text dimColor>clique sur un module, puis déplace-le avec les flèches : la bande change en direct</Text>
+      </Box>
+      {layout.map((ids, index) => (
+        <Box key={`lay-row-${index}`} flexDirection="row" flexWrap="wrap" alignItems="center" gap="sm">
+          <Box minWidth={9}>
+            <Text dimColor>{`Ligne ${index + 1}`}</Text>
+          </Box>
+          {ids.map(id => option(`lay-pick-${id}`, MODULES[id], chosen === id, () => setSelected($, chosen === id ? null : id)))}
+        </Box>
+      ))}
+      {chosen !== null && (
+        <Box key="lay-tools" flexDirection="row" flexWrap="wrap" alignItems="center" gap="sm">
+          <Text bold>{`${MODULES[chosen]} :`}</Text>
+          {MOVES.filter(m => moveModule(layout, chosen, m.direction) !== layout).map(m => (
+            <Button
+              key={`lay-${m.direction}`}
+              label={m.label}
+              onPress={() => changePrefs($, p => ({ ...p, layout: moveModule(p.layout, chosen, m.direction) }))}
+            />
+          ))}
+          {chosen === FIXED ? (
+            <Text dimColor>toujours affiché : c'est là que sont les réglages</Text>
+          ) : (
+            <Button
+              key="lay-remove"
+              label="Retirer de la bande"
+              onPress={async () => {
+                await changePrefs($, p => ({ ...p, layout: removeModule(p.layout, chosen) }))
+                await setSelected($, null)
+                $.ui.toast(`${MODULES[chosen]} retiré. Il t'attend dans « Retirés » pour revenir.`)
+              }}
+            />
+          )}
+          <Button key="lay-done" label="Terminé" plain dimColor onPress={() => setSelected($, null)} />
+        </Box>
+      )}
+      <Box flexDirection="row" flexWrap="wrap" alignItems="center" gap="sm">
+        <Box minWidth={9}>
+          <Text dimColor>Retirés</Text>
+        </Box>
+        {removed.length === 0 ? (
+          <Text dimColor>aucun, tout est affiché</Text>
+        ) : (
+          removed.map(id => (
+            <Button
+              key={`lay-add-${id}`}
+              label={`+ ${MODULES[id]}`}
+              dimColor
+              onPress={async () => {
+                await changePrefs($, p => ({ ...p, layout: addModule(p.layout, id) }))
+                await setSelected($, id)
+              }}
+            />
+          ))
+        )}
+        <Button key="lay-reset" label="Disposition d'origine" plain dimColor onPress={() => changePrefs($, p => ({ ...p, layout: DEFAULT_LAYOUT }))} />
+      </Box>
+    </Box>
+  )
+
   if (panel === 'reglages') {
     rows.push(
       <Box key="settings" flexDirection="column" gap="sm" paddingY="sm" {...(isGraphic ? { borderStyle: 'round', borderDimColor: true, paddingX: 'sm' } : {})}>
@@ -525,16 +620,11 @@ export async function drawBand($: $, e: ResolveInput<'AbovePrompt'>) {
             option(`set-gauge-${style}`, GAUGE_LABELS[style], prefs.gauge === style, () => changePrefs($, p => ({ ...p, gauge: style }))),
           ),
         )}
+        {layoutBlock}
         {section(
-          'Afficher',
-          (Object.keys(BLOCK_LABELS) as (keyof Blocks)[]).map(name =>
-            option(`set-block-${name}`, BLOCK_LABELS[name], prefs.blocks[name], toggle('blocks', name)),
-          ),
-        )}
-        {section(
-          'Chiffres',
-          (Object.keys(STAT_LABELS) as (keyof StatParts)[]).map(name =>
-            option(`set-stat-${name}`, STAT_LABELS[name], prefs.stats[name], toggle('stats', name)),
+          'Mascotte',
+          MASCOT_PLACES.map(place =>
+            option(`set-mascot-${place.id}`, place.label, prefs.mascotte === place.id, () => changePrefs($, p => ({ ...p, mascotte: place.id }))),
           ),
         )}
         {section(
@@ -552,7 +642,7 @@ export async function drawBand($: $, e: ResolveInput<'AbovePrompt'>) {
           'Alertes',
           [
             ...(Object.keys(ALERT_LABELS) as (keyof Alerts)[]).map(name =>
-              option(`set-alert-${name}`, ALERT_LABELS[name], prefs.alerts[name], toggle('alerts', name)),
+              option(`set-alert-${name}`, ALERT_LABELS[name], prefs.alerts[name], () => changePrefs($, p => ({ ...p, alerts: { ...p.alerts, [name]: !p.alerts[name] } }))),
             ),
             <Button
               key="set-alert-demo"
@@ -605,8 +695,47 @@ export async function drawBand($: $, e: ResolveInput<'AbovePrompt'>) {
     )
   }
 
+  if (mascot !== null) {
+    const column = (
+      <Box key="mascot" flexDirection="column" gap="sm" width={isGraphic ? 34 : 26}>
+        <Box flexDirection="row" alignItems="center" gap="sm">
+          {Svg !== undefined && isGraphic && (
+            <Svg source={mascotSvg(mascot.mood)} alt={`Quinquet, la mascotte : ${mascot.line}`} width={44} height={50} />
+          )}
+          <Box {...(isGraphic ? { borderStyle: 'round', borderDimColor: true } : {})} paddingX="sm" flexShrink={1}>
+            <Text dimColor wrap="wrap">
+              {isGraphic ? mascot.line : `Quinquet · ${mascot.line}`}
+            </Text>
+          </Box>
+        </Box>
+        {isGraphic && details.length > 0 && (
+          <Box key="details" position="relative" flexGrow={1} minHeight={6}>
+            {details}
+          </Box>
+        )}
+      </Box>
+    )
+    const figures = (
+      <Box key="figures" flexDirection="column" gap="sm" flexGrow={1} width={0}>
+        {rows.slice(0, bandRows)}
+      </Box>
+    )
+
+    // A light space between the conversation and the band; the settings below take the whole width.
+    return (
+      <Box flexDirection="column" gap="sm" paddingTop="sm">
+        <Box key="band" flexDirection="row" gap="md" alignItems="stretch">
+          {figures}
+          {column}
+        </Box>
+        {rows.slice(bandRows)}
+      </Box>
+    )
+  }
+
+  // A light space between the conversation and the band.
   return (
-    <Box flexDirection="column" gap="sm">
+    <Box flexDirection="column" gap="sm" paddingTop="sm">
       {rows}
     </Box>
   )

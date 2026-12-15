@@ -11,21 +11,24 @@ export type GaugeStyle = 'natif' | 'blocs' | 'fin' | 'points' | 'carres'
 
 export type ShortcutId = 'continuer' | 'simplifier' | 'resumer' | 'verifier' | 'plan' | 'tests'
 
-export type Blocks = {
-  mascotte: boolean
-  stats: boolean
-  raccourcis: boolean
-  git: boolean
-  favoris: boolean
-}
+/** One part of the band the person can move, take off or put back. */
+export type ModuleId =
+  | 'limite5h'
+  | 'limiteHebdo'
+  | 'contexte'
+  | 'cout'
+  | 'cache'
+  | 'session'
+  | 'raccourcis'
+  | 'favoris'
+  | 'git'
+  | 'outils'
 
-export type StatParts = {
-  contexte: boolean
-  limites: boolean
-  cout: boolean
-  cache: boolean
-  duree: boolean
-}
+/** Where Quinquet stands: in a small frame right of the band, in the band's top right, or nowhere. */
+export type MascotPlace = 'cote' | 'bande' | 'aucune'
+
+/** The band's rows, top to bottom, each listing its modules left to right. */
+export type Layout = ModuleId[][]
 
 export type Alerts = {
   contexte: boolean
@@ -38,8 +41,8 @@ export type Prefs = {
   textSize: TextSize
   band: BandMode
   gauge: GaugeStyle
-  blocks: Blocks
-  stats: StatParts
+  layout: Layout
+  mascotte: MascotPlace
   alerts: Alerts
   shortcuts: ShortcutId[]
   favorites: string[]
@@ -55,7 +58,10 @@ export type UsageSnap = {
   startedAt: number | null
   ctxPercent: number | null
   ctxTokens: number | null
+  /** What the percent counts against: the compaction window the app shows, or the model's window until it is known. */
   ctxWindow: number
+  /** The compaction window, once a breakdown has told it. */
+  compactWindow: number | null
   limits: Limit[]
   usd: number | null
   cacheWarm: boolean | null
@@ -89,6 +95,7 @@ declare module 'claude-code' {
       now: number
       profiles: Shaped<Profile[]>
       startup: string | null
+      selected: ModuleId | null
     }
   }
 }

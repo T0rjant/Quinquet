@@ -2,7 +2,27 @@ import type { SessionUsage } from 'claude-code'
 
 import type { GaugeStyle, Limit, UsageSnap } from '../types'
 
-export function snapshot(u: Pick<SessionUsage, 'context' | 'rateLimits' | 'cost' | 'promptCache'> & { startedAt?: number }): UsageSnap {
+/**
+ * The figures the band draws. The context counts against the compaction window,
+ * as the app's own context meter does (297,8 k of 400 k is 74 %, where the
+ * model's window of 1 M would say 30 %): the breakdown's figures when the call
+ * asked for one, else the live tokens over the compaction window last known.
+ */
+export function snapshot(
+  u: Pick<SessionUsage, 'context' | 'rateLimits' | 'cost' | 'promptCache'> & { startedAt?: number },
+  knownCompactWindow: number | null = null,
+): UsageSnap {
+  const breakdown = u.context.breakdown
+  const compactWindow = breakdown !== undefined && breakdown.rawMaxTokens > 0 ? breakdown.rawMaxTokens : knownCompactWindow
+  const tokens = breakdown?.totalTokens ?? u.context.tokens ?? null
+  const window = compactWindow ?? u.context.window
+  const percent =
+    breakdown !== undefined
+      ? breakdown.percentage
+      : tokens !== null && window > 0
+        ? Math.round((tokens / window) * 100)
+        : (u.context.percent ?? null)
+
   const limits: Limit[] = u.rateLimits.map(l => ({
     kind: l.kind,
     percentUsed: l.percentUsed,
@@ -11,9 +31,10 @@ export function snapshot(u: Pick<SessionUsage, 'context' | 'rateLimits' | 'cost'
 
   return {
     startedAt: u.startedAt ?? null,
-    ctxPercent: u.context.percent ?? null,
-    ctxTokens: u.context.tokens ?? null,
-    ctxWindow: u.context.window,
+    ctxPercent: percent === null ? null : Math.max(0, Math.min(100, Math.round(percent))),
+    ctxTokens: tokens,
+    ctxWindow: window,
+    compactWindow,
     limits,
     usd: u.cost?.usd ?? null,
     cacheWarm: u.promptCache?.isWarm ?? null,

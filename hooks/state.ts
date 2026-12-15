@@ -1,7 +1,8 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface } from 'claude-code'
 
-import type { GitSnap, Panel, Prefs, Profile, ProfilePrefs, ShortcutId, UsageSnap } from '../types'
+import type { GitSnap, Layout, MascotPlace, ModuleId, Panel, Prefs, Profile, ProfilePrefs, ShortcutId, UsageSnap } from '../types'
+import { cleanLayout, DEFAULT_LAYOUT } from './layout'
 
 export type $ = EngineInterface
 
@@ -16,14 +17,14 @@ export const SHORTCUTS: Record<ShortcutId, { label: string; text: string }> = {
 
 export const SHORTCUT_ORDER = Object.keys(SHORTCUTS) as ShortcutId[]
 
-/** A first start is plain: the app's own look and a light band, to discover step by step. */
+/** A first start keeps the app's own look and shows every module; the person takes off what they do not want. */
 export const DEFAULT_PREFS: Prefs = {
   theme: 'aucun',
   textSize: 'normal',
   band: 'complet',
   gauge: 'blocs',
-  blocks: { mascotte: true, stats: true, raccourcis: true, git: true, favoris: true },
-  stats: { contexte: true, limites: true, cout: true, cache: false, duree: false },
+  layout: DEFAULT_LAYOUT,
+  mascotte: 'cote',
   alerts: { contexte: true, limites: true, cache: false },
   shortcuts: ['continuer', 'simplifier', 'resumer'],
   favorites: [],
@@ -31,15 +32,53 @@ export const DEFAULT_PREFS: Prefs = {
 
 export const MAX_FAVORITES = 8
 
-const prefsAtom = atom({ plugin: 'quinquet', key: 'prefs' } as const, DEFAULT_PREFS, { shape: 'prefs-1' })
-const usageAtom = atom({ plugin: 'quinquet', key: 'usage' } as const, null as UsageSnap | null, { shape: 'usage-2' })
+const prefsAtom = atom({ plugin: 'quinquet', key: 'prefs' } as const, DEFAULT_PREFS, { shape: 'prefs-2' })
+const usageAtom = atom({ plugin: 'quinquet', key: 'usage' } as const, null as UsageSnap | null, { shape: 'usage-3' })
 const gitAtom = atom({ plugin: 'quinquet', key: 'git' } as const, null as GitSnap | null, { shape: 'git-1' })
 const panelAtom = atom({ plugin: 'quinquet', key: 'panel' } as const, 'aucun' as Panel)
 const nowAtom = atom({ plugin: 'quinquet', key: 'now' } as const, 0)
 const startupAtom = atom({ plugin: 'quinquet', key: 'startup' } as const, null as string | null)
-const profilesAtom = atom({ plugin: 'quinquet', key: 'profiles' } as const, [] as Profile[], { shape: 'profiles-1' })
+const profilesAtom = atom({ plugin: 'quinquet', key: 'profiles' } as const, [] as Profile[], { shape: 'profiles-2' })
+const selectedAtom = atom({ plugin: 'quinquet', key: 'selected' } as const, null as ModuleId | null)
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
+
+/**
+ * Builds a layout from the checkboxes of version 1.0: the default layout,
+ * less each module whose box was unticked. A box it never saved counts as ticked.
+ */
+function layoutFromFlags(blocks: unknown, stats: unknown): Layout {
+  const b = isRecord(blocks) ? blocks : {}
+  const st = isRecord(stats) ? stats : {}
+  const off = (group: Record<string, unknown>, name: string) => group[name] === false
+  const isShown: Record<ModuleId, boolean> = {
+    limite5h: !off(b, 'stats') && !off(st, 'limites'),
+    limiteHebdo: !off(b, 'stats') && !off(st, 'limites'),
+    contexte: !off(b, 'stats') && !off(st, 'contexte'),
+    cout: !off(b, 'stats') && !off(st, 'cout'),
+    cache: !off(b, 'stats') && !off(st, 'cache'),
+    session: !off(b, 'stats') && !off(st, 'duree'),
+    raccourcis: !off(b, 'raccourcis'),
+    favoris: !off(b, 'favoris'),
+    git: !off(b, 'git'),
+    outils: true,
+  }
+
+  return DEFAULT_LAYOUT.map(row => row.filter(id => isShown[id])).filter(row => row.length > 0)
+}
+
+/** Where Quinquet stood before it had a place of its own: taken off in 1.0 or 1.1, it stays off. */
+function mascotFrom(raw: Record<string, unknown>): MascotPlace {
+  const blocks = isRecord(raw.blocks) ? raw.blocks : {}
+  const wasRemoved = Array.isArray(raw.layout) ? !raw.layout.some(row => Array.isArray(row) && row.includes('mascotte')) : blocks.mascotte === false
+
+  // The test builds of 1.1 also named 'droite' and 'gauche'.
+  if (raw.mascotte === 'droite' || raw.mascotte === 'gauche') {
+    return raw.mascotte === 'droite' ? 'cote' : 'bande'
+  }
+
+  return wasRemoved ? 'aucune' : 'cote'
+}
 
 /** Copies each boolean of `saved` that `base` names; anything else keeps `base`. */
 function flags<T extends Record<string, boolean>>(base: T, saved: unknown): T {
@@ -79,8 +118,9 @@ export function cleanPrefs(saved: unknown, legacy: { theme?: unknown; band?: unk
     // A band the first version hid (it had no way back) comes back shown.
     band: oneOf(raw.band ?? (legacy.band === 'masque' ? undefined : legacy.band), ['complet', 'compact', 'masque'], d.band),
     gauge: oneOf(raw.gauge, ['natif', 'blocs', 'fin', 'points', 'carres'], d.gauge),
-    blocks: flags(d.blocks, raw.blocks),
-    stats: flags(d.stats, raw.stats),
+    mascotte: oneOf<MascotPlace>(raw.mascotte, ['cote', 'bande', 'aucune'], mascotFrom(raw)),
+    layout:
+      cleanLayout(raw.layout) ?? (raw.blocks !== undefined || raw.stats !== undefined ? layoutFromFlags(raw.blocks, raw.stats) : d.layout),
     alerts: flags(d.alerts, raw.alerts),
     shortcuts: [...new Set(shortcuts)],
     favorites,
@@ -148,6 +188,15 @@ export async function togglePanel($: $) {
   }
 
   return panel
+}
+
+/** The module the Layout settings are moving, or none. */
+export function readSelected($: $) {
+  return read($, selectedAtom)
+}
+
+export function setSelected($: $, id: ModuleId | null) {
+  return update($, selectedAtom, () => id)
 }
 
 export function readNow($: $) {

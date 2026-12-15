@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'claude-code/testing'
-import type { On } from 'claude-code'
+import type { On, SessionContextBreakdown } from 'claude-code'
 
 import { lookOf, ORDER } from '../hooks/themes'
 
@@ -22,7 +22,10 @@ const RUN = { origin: { kind: 'composer' }, presentation: { isFullscreen: false,
 const NO_REPO = { exitCode: 128, stdout: '', stderr: 'not a git repository', isStdoutTruncated: false, isStderrTruncated: false }
 
 /** Stands for the engine under the plugin: a session with these figures and this store. */
-function engine(on: On, options: { percent?: number; store?: Record<string, unknown>; git?: boolean; shared?: Map<string, unknown>; bare?: boolean } = {}) {
+function engine(
+  on: On,
+  options: { percent?: number; store?: Record<string, unknown>; git?: boolean; shared?: Map<string, unknown>; bare?: boolean; compact?: { total: number; window: number } } = {},
+) {
   const filled: string[] = []
   const looks: unknown[] = []
   const clock = mock.clock(on, { now: Date.parse('2026-12-14T12:00:00Z') })
@@ -55,7 +58,21 @@ function engine(on: On, options: { percent?: number; store?: Record<string, unkn
   on('session.usage', () => ({
     value: options.bare === true ? { startedAt: 0, context: { window: 200_000 }, rateLimits: [] } : {
       startedAt: Date.parse('2026-12-14T10:48:00Z'),
-      context: { window: 200_000, tokens: 2000 * (options.percent ?? 42), percent: options.percent ?? 42 },
+      context:
+        options.compact === undefined
+          ? { window: 200_000, tokens: 2000 * (options.percent ?? 42), percent: options.percent ?? 42 }
+          : {
+              // A 1 M model window, compacting at a smaller one, as the app's own meter counts it.
+              window: 1_000_000,
+              tokens: options.compact.total,
+              percent: Math.round(options.compact.total / 10_000),
+              breakdown: {
+                totalTokens: options.compact.total,
+                rawMaxTokens: options.compact.window,
+                maxTokens: options.compact.window,
+                percentage: Math.round((options.compact.total / options.compact.window) * 100),
+              } as Partial<SessionContextBreakdown> as SessionContextBreakdown,
+            },
       rateLimits: [
         { kind: 'seven_day', percentUsed: 26, resetsAt: '2026-12-20T01:00:00Z' },
         { kind: 'five_hour', percentUsed: 62, resetsAt: '2026-12-14T14:30:00Z' },
@@ -162,7 +179,8 @@ test('/quinquet opens the settings, where a click hides a figure', async ($, on)
   const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
 
   expect((await ui.find({ type: 'Text', text: /Réglages de Quinquet/ })) === undefined).toBe(false)
-  await ui.press({ key: 'set-stat-cout' })
+  await ui.press({ key: 'lay-pick-cout' })
+  await ui.press({ key: 'lay-remove' })
   expect(await ui.find({ type: 'Text', text: /1,24 \$/ })).toBeUndefined()
   await ui.unmount()
 })
@@ -382,10 +400,8 @@ test('every checked figure keeps its pill, even before it has a number', async (
   await $.session.start(SESSION)
   await $.command.run({ ...RUN, command: 'quinquet', args: '' })
   const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
-  await ui.press({ key: 'set-stat-cache' })
-  await ui.press({ key: 'set-stat-duree' })
 
-  for (const title of ['CONTEXTE', 'LIMITES', 'COÛT', 'CACHE', 'SESSION']) {
+  for (const title of ['CONTEXTE', 'LIMITE 5 H', 'LIMITE HEBDO', 'COÛT', 'CACHE', 'SESSION']) {
     expect({ title, isShown: (await ui.find({ type: 'Text', text: new RegExp(`^${title}$`) })) !== undefined }).toEqual({ title, isShown: true })
   }
   await ui.unmount()
@@ -420,15 +436,154 @@ test('the 5-hour and weekly limits come first, with their percent and reset in s
   await ui.unmount()
 })
 
-test('Quinquet sits on top of the band, and the settings can hide it', async ($, on) => {
+const BESIDE = {
+  plugin: 'quinquet',
+  component: 'BesidePrompt',
+  props: { maxColumns: 20, floatRows: 8, floatColumns: 120, isWorking: false, view: {} },
+} as const
+
+test('Quinquet speaks from a bubble of its own, right of the band and out of it', async ($, on) => {
   engine(on)
   await $.session.start(SESSION)
   await $.command.run({ ...RUN, command: 'quinquet', args: '' })
+  const band = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  const beside = await $.ui.mount({ ...BESIDE, surface: 'desktop' })
+
+  // The README's lamp in fine coloured blocks, from the tip of its flame down, and its word.
+  expect((await beside.find({ type: 'Box', key: 'lamp' })) === undefined).toBe(false)
+  expect((await beside.find({ type: 'Box', key: 'px-2-20' })) === undefined).toBe(false)
+  expect((await beside.find({ type: 'Text', text: 'Ça chauffe' })) === undefined).toBe(false)
+  // Its bubble points at the band.
+  expect((await beside.find({ type: 'Box', key: 'bubble' })) === undefined).toBe(false)
+  expect((await beside.find({ type: 'Box', key: 'point' })) === undefined).toBe(false)
+  expect(await band.find({ type: 'Svg' })).toBeUndefined()
+  // The hover details take the row of small figures, which leaves the most room.
+  expect((await band.find({ type: 'Box', key: 'room-1' })) === undefined).toBe(false)
+  expect((await band.find({ type: 'Link' })) === undefined).toBe(false)
+
+  await band.press({ key: 'set-mascot-bande' })
+  expect((await band.find({ type: 'Svg' })) === undefined).toBe(false)
+  expect((await band.find({ type: 'Box', key: 'details' })) === undefined).toBe(false)
+  expect(await beside.find({ type: 'Text', text: 'Ça chauffe' })).toBeUndefined()
+
+  await band.press({ key: 'set-mascot-aucune' })
+  expect(await band.find({ type: 'Svg' })).toBeUndefined()
+  expect(await beside.find({ type: 'Text', text: 'Ça chauffe' })).toBeUndefined()
+  await band.unmount()
+  await beside.unmount()
+})
+
+test('on the terminal the lamp is drawn in half blocks', async ($, on) => {
+  engine(on)
+  await $.session.start(SESSION)
+  const beside = await $.ui.mount({ ...BESIDE, surface: 'terminal' })
+
+  expect((await beside.findAll({ type: 'Text', text: /^[▀▄]$/ })).length > 40).toBe(true)
+  await beside.unmount()
+})
+
+test('a mascot taken off in 1.1 stays off', async ($, on) => {
+  engine(on, { store: { prefs: { layout: [['cout'], ['outils']] } } })
+  await $.session.start(SESSION)
+  const beside = await $.ui.mount({ ...BESIDE, surface: 'desktop' })
+
+  expect(await beside.find({ type: 'Text', text: 'Ça chauffe' })).toBeUndefined()
+  await beside.unmount()
+})
+
+test("a test build's places carry over: 'droite' to the frame, 'gauche' to the band", async ($, on) => {
+  const shared = new Map<string, unknown>([['prefs', { mascotte: 'gauche' }]])
+  engine(on, { shared })
+  await $.session.start(SESSION)
+  const band = await $.ui.mount({ ...BAND, surface: 'desktop' })
+
+  expect((await band.find({ type: 'Svg' })) === undefined).toBe(false)
+  await band.unmount()
+})
+
+const layoutIn = (shared: Map<string, unknown>) => (shared.get('prefs') as { layout: string[][] }).layout
+
+/** A store the test reads back, and toasts answered. */
+function laidOut(on: On) {
+  const shared = new Map<string, unknown>()
+  engine(on, { shared })
+  on('ui.toast', () => ({ value: undefined }))
+
+  return shared
+}
+
+const TITLES = /^(LIMITE 5 H|LIMITE HEBDO|CONTEXTE|COÛT|CACHE|SESSION)$/
+
+test('a module moves along its row, to another row, and the move is kept', async ($, on) => {
+  const shared = laidOut(on)
+  await $.session.start(SESSION)
+  await $.command.run({ ...RUN, command: 'quinquet', args: '' })
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  const titles = async () => (await ui.findAll({ type: 'Text', text: TITLES })).map(t => t.text)
+
+  expect(await titles()).toEqual(['LIMITE 5 H', 'LIMITE HEBDO', 'CONTEXTE', 'COÛT', 'CACHE', 'SESSION'])
+  await ui.press({ key: 'lay-pick-session' })
+  await ui.press({ key: 'lay-gauche' })
+  expect(await titles()).toEqual(['LIMITE 5 H', 'LIMITE HEBDO', 'CONTEXTE', 'COÛT', 'SESSION', 'CACHE'])
+  // Still picked: the next arrow moves the same module.
+  await ui.press({ key: 'lay-haut' })
+  // Up a row, it keeps its column.
+  expect(await titles()).toEqual(['LIMITE 5 H', 'SESSION', 'LIMITE HEBDO', 'CONTEXTE', 'COÛT', 'CACHE'])
+  expect(layoutIn(shared)[0]).toEqual(['limite5h', 'session', 'limiteHebdo', 'contexte'])
+  await ui.unmount()
+})
+
+test('the settings buttons can move but never leave the band', async ($, on) => {
+  const shared = laidOut(on)
+  await $.session.start(SESSION)
+  await $.command.run({ ...RUN, command: 'quinquet', args: '' })
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  await ui.press({ key: 'lay-pick-outils' })
+
+  expect(await ui.find({ type: 'Button', key: 'lay-remove' })).toBeUndefined()
+  await ui.press({ key: 'lay-haut' })
+  expect(layoutIn(shared)[1]).toContain('outils')
+  await ui.unmount()
+})
+
+test('a removed module waits under "Retirés" and comes back on its own row', async ($, on) => {
+  const shared = laidOut(on)
+  await $.session.start(SESSION)
+  await $.command.run({ ...RUN, command: 'quinquet', args: '' })
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
+  await ui.press({ key: 'lay-pick-cache' })
+  await ui.press({ key: 'lay-remove' })
+
+  expect(await ui.find({ type: 'Text', text: /^CACHE$/ })).toBeUndefined()
+  await ui.press({ key: 'lay-add-cache' })
+  expect(layoutIn(shared)[1]).toEqual(['cout', 'session', 'cache'])
+  await ui.unmount()
+})
+
+test('the checkboxes of version 1.0 become a layout', async ($, on) => {
+  engine(on, {
+    store: {
+      prefs: {
+        theme: 'aucun',
+        blocks: { mascotte: true, stats: true, raccourcis: true, git: false, favoris: true },
+        stats: { contexte: true, limites: true, cout: true, cache: false, duree: true },
+      },
+    },
+  })
+  await $.session.start(SESSION)
   const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
 
-  expect((await ui.find({ type: 'Svg' })) === undefined).toBe(false)
-  expect((await ui.find({ type: 'Link' })) === undefined).toBe(false)
-  await ui.press({ key: 'set-block-mascotte' })
-  expect(await ui.find({ type: 'Svg' })).toBeUndefined()
+  expect((await ui.findAll({ type: 'Text', text: TITLES })).map(t => t.text)).toEqual(['LIMITE 5 H', 'LIMITE HEBDO', 'CONTEXTE', 'COÛT', 'SESSION'])
+  await ui.unmount()
+})
+
+test('the context counts against the compaction window, as the app does: 297,8 k of 400 k is 74 %', async ($, on) => {
+  engine(on, { compact: { total: 297_800, window: 400_000 } })
+  await $.session.start(SESSION)
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop' })
+
+  expect((await ui.find({ type: 'Text', text: /^74 %$/ })) === undefined).toBe(false)
+  expect(await ui.find({ type: 'Text', text: /^30 %$/ })).toBeUndefined()
+  expect((await ui.find({ type: 'Text', text: /298k sur 400k/ })) === undefined).toBe(false)
   await ui.unmount()
 })

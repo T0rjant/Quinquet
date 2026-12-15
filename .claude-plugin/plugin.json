@@ -1,6 +1,6 @@
 {
   "name": "quinquet",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Quinquet keeps an eye on Claude Code: your 5-hour and weekly limits in plain sight, a lamp mascot that reacts to them, seven themes, saved profiles and one-click shortcuts.",
   "types": "./types/index.d.ts",
   "keywords": [

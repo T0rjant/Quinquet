@@ -1,5 +1,29 @@
 # Historique des versions
 
+## 1.1.0
+
+**Disposition libre**
+- Chaque module de la bande se déplace : limite 5 h, limite hebdo, contexte, coût, cache, session, raccourcis, favoris, Git, et les boutons Thème et réglages.
+- Réglages > Disposition : clique sur un module, puis ◀ Avant, Après ▶, ▲ Ligne du dessus, ▼ Ligne du dessous. Le module choisi s'allume aussi dans la bande.
+- Retirer un module le range dans « Retirés », d'où un clic le remet sur sa ligne d'origine. « Disposition d'origine » remet tout en place.
+- La disposition est gardée d'une session à l'autre et enregistrée dans les profils.
+- Les cases « Afficher » et « Chiffres » de la 1.0 sont reprises telles quelles dans la nouvelle disposition, profils compris.
+- Au premier démarrage, tous les modules sont affichés, cache et session compris.
+
+**La mascotte à part**
+- Quinquet a sa petite bulle à lui, juste à droite de la bande, hors du cadre des chiffres, sa pointe tournée vers elle et une marge sur la droite. L'app n'affiche pas d'image à cet endroit : la lampe du README y est redessinée en petits blocs de couleur, avec un mot selon son humeur.
+- Réglages > Mascotte : à droite hors de la bande, dans la bande en haut à droite (dessin d'origine et phrase complète), ou masquée.
+- L'explication du chiffre survolé s'affiche là où il y a le plus de place, sans plus jamais s'écraser.
+- Une mascotte retirée en 1.0 reste masquée.
+
+**Chiffres justes**
+- Le contexte se compte comme le compteur de l'app : par rapport à la fenêtre de compactage (par exemple 297,8 k sur 400 k = 74 %), et non plus à la fenêtre du modèle (1 M, qui donnait 30 %). L'alerte des 80 % suit le même chiffre.
+
+**Bande**
+- Les limites et le contexte passent en première ligne, le coût, le cache et la session en dessous.
+- Un léger espace en haut de la bande.
+- Le bouton Compacter apparaît à côté de la jauge du contexte.
+
 ## 1.0.0
 
 Première version publique.

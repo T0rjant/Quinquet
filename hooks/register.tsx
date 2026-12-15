@@ -3,7 +3,9 @@ import type { Register, SessionMeasureInput, Timer } from 'claude-code'
 import type { BandMode, GaugeStyle, Prefs, TextSize } from '../types'
 import { fillPrompt, nextTheme, setTextSize, setTheme, useProfile } from './actions'
 import { drawBand } from './band'
+import { drawBeside } from './beside'
 import { limitName, plain, snapshot } from './format'
+import { hasModule } from './layout'
 import { applyTheme } from './look'
 import {
   allProfiles,
@@ -41,7 +43,7 @@ let isRepo: boolean | undefined
 async function refreshGit($: $, isTick = false) {
   const prefs = await readPrefs($)
 
-  if (!prefs.blocks.git || prefs.band === 'masque' || (isTick && isRepo === false)) {
+  if (!hasModule(prefs.layout, 'git') || prefs.band === 'masque' || (isTick && isRepo === false)) {
     return
   }
 
@@ -71,9 +73,23 @@ async function refreshGit($: $, isTick = false) {
 }
 
 /** Reads every figure again after a reply, in case a measurement left one out. */
+/**
+ * Reads the figures with a summary breakdown of the context: estimated on this
+ * computer, no request sent. It is what tells the compaction window the app's
+ * own meter counts against.
+ */
+async function readFigures($: $) {
+  const known = (await readUsage($))?.compactWindow ?? null
+
+  try {
+    return snapshot(await $.session.usage({ breakdown: 'summary' }), known)
+  } catch {
+    return snapshot(await $.session.usage(), known)
+  }
+}
+
 async function refreshUsage($: $) {
-  const fresh = await $.session.usage()
-  await setUsage($, snapshot(fresh))
+  await setUsage($, await readFigures($))
 }
 
 /** Every 30 s: the clock the band reads, and the settings another open session changed. */
@@ -95,11 +111,10 @@ let isContextWarned = false
 const warnedLimits = new Set<string>()
 let cacheTimer: Timer | undefined
 
-async function checkAlerts($: $, e: SessionMeasureInput) {
+async function checkAlerts($: $, e: SessionMeasureInput, ctx: number | null) {
   const { alerts } = await readPrefs($)
-  const ctx = e.context.percent
 
-  if (ctx !== undefined) {
+  if (ctx !== null) {
     if (alerts.contexte && ctx >= 80 && !isContextWarned) {
       isContextWarned = true
       $.ui.toast(`Contexte rempli à ${ctx} %. Le bouton Compacter de la bande libère de la place.`, { timeoutMs: 9000 })
@@ -325,8 +340,7 @@ export const register: Register = on => {
 
     try {
       await setUsage($, null)
-      const first = await $.session.usage()
-      await setUsage($, snapshot(first))
+      await setUsage($, await readFigures($))
     } catch (error) {
       $.ui.log(`quinquet: ${String(error)}`)
     }
@@ -341,9 +355,11 @@ export const register: Register = on => {
   })
 
   on('session.measure', async ($, e: SessionMeasureInput, next) => {
-    const startedAt = (await readUsage($))?.startedAt ?? undefined
-    await setUsage($, snapshot({ ...e, ...(startedAt === undefined ? {} : { startedAt }) }))
-    await checkAlerts($, e)
+    const before = await readUsage($)
+    const startedAt = before?.startedAt ?? undefined
+    const figures = snapshot({ ...e, ...(startedAt === undefined ? {} : { startedAt }) }, before?.compactWindow ?? null)
+    await setUsage($, figures)
+    await checkAlerts($, e, figures.ctxPercent)
 
     return next(e)
   })
@@ -392,6 +408,17 @@ export const register: Register = on => {
     }
 
     return drawBand($, e)
+  }).catch(($, e, next) => next(e))
+
+  // Quinquet in its own small frame, right of the band and outside it.
+  on('ui.render', { component: 'BesidePrompt' }, async ($, e, next) => {
+    const prefs = await readPrefs($)
+
+    if (prefs.mascotte !== 'cote' || prefs.band === 'masque') {
+      return next(e)
+    }
+
+    return drawBeside($, e)
   }).catch(($, e, next) => next(e))
 
   on('ui.render', { component: 'ContextMenu' }, ($, e, next) => {

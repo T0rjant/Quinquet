@@ -89,3 +89,92 @@ ${MOUTH[mood]}
 <rect x="21" y="65" width="22" height="5" rx="2.5" fill="#a8741a"/>
 </svg>`
 }
+
+/** What Quinquet says in its own small frame, where a long line has no room. */
+export const SHORT_LINES: Record<Mood, string> = {
+  attente: 'Salut !',
+  calme: 'Tout roule',
+  occupe: 'Ça chauffe',
+  inquiet: 'Doucement',
+}
+
+/**
+ * The lamp in pixels, for where the app draws text alone: two pixel rows to a
+ * line of half blocks. F flame, C its core, G glass, B brass, D dark brass,
+ * W eye, P pupil, M mouth, K cheek, . nothing.
+ */
+const LAMP = [
+  '.....FF.....',
+  '....FCCF....',
+  '...FCCCCF...',
+  '..G.FCCF.G..',
+  '..G..FF..G..',
+  '..GGGGGGGG..',
+  '...DDDDDD...',
+  '.BBBBBBBBBB.',
+  'BBWWBBBBWWBB',
+  'BBWPBBBBWPBB',
+  'BKBBBBBBBBKB',
+  'BBBBBMMBBBBB',
+  '.BBBBBBBBBB.',
+  '...DDDDDD...',
+]
+
+const FACE_ROWS: Record<Mood, Record<number, string>> = {
+  attente: { 8: 'BBBBBBBBBBBB', 9: 'BBWWBBBBWWBB' },
+  calme: { 10: 'BKBMBBBBMBKB', 11: 'BBBBMMMMBBBB' },
+  occupe: { 11: 'BBBBMMMMBBBB' },
+  inquiet: { 9: 'BBPWBBBBWPBB', 10: 'BKBBBMMBBBKB', 11: 'BBBBBMMBBBBB' },
+}
+
+export function lampPixels(mood: Mood): string[] {
+  return LAMP.map((row, index) => FACE_ROWS[mood][index] ?? row)
+}
+
+export function lampColor(mood: Mood, pixel: string): string | null {
+  const f = FLAME[mood]
+  const colors: Record<string, string> = {
+    F: f.color,
+    C: f.core,
+    G: '#9aa3ad',
+    B: '#e3a93c',
+    D: '#a8741a',
+    W: '#ffffff',
+    P: '#1d2430',
+    M: '#5b3a12',
+    K: '#f0958a',
+  }
+
+  return colors[pixel] ?? null
+}
+
+/** One line of half blocks: each cell's top pixel as the glyph, its bottom one as the background. */
+export type LampCell = { glyph: string; color?: string; background?: string }
+
+export function lampLines(mood: Mood): LampCell[][] {
+  const rows = lampPixels(mood)
+  const lines: LampCell[][] = []
+
+  for (let r = 0; r < rows.length; r += 2) {
+    const top = rows[r]!
+    const bottom = rows[r + 1] ?? '.'.repeat(top.length)
+    lines.push(
+      [...top].map((pixel, c) => {
+        const up = lampColor(mood, pixel)
+        const down = lampColor(mood, bottom[c]!)
+
+        if (up === null && down === null) {
+          return { glyph: ' ' }
+        }
+
+        if (up === null) {
+          return { glyph: '▄', color: down! }
+        }
+
+        return down === null ? { glyph: '▀', color: up } : { glyph: '▀', color: up, background: down }
+      }),
+    )
+  }
+
+  return lines
+}

@@ -25,7 +25,7 @@
 <p align="center"><a href="#installer">Installer</a> · <a href="#fonctions">Fonctions</a> · <a href="#sécurité-et-vie-privée">Sécurité</a> · <a href="#in-english">English</a></p>
 
 <p align="center">
-  <img src="docs/band.svg" alt="La bande Quinquet : la mascotte, le coût, le cache et la durée de session, les grandes jauges des limites 5 h et hebdo et du contexte, les raccourcis et les réglages" width="100%">
+  <img src="docs/band.svg" alt="La bande Quinquet : les grandes jauges des limites 5 h et hebdo et du contexte, le coût, le cache et la durée de session, les raccourcis et les réglages. À droite, hors de la bande, la mascotte Quinquet dans sa petite bulle, tournée vers la bande" width="100%">
 </p>
 
 ## Installer
@@ -44,7 +44,7 @@
 
 4. Claude te demande s'il peut lancer la commande : accepte.
 5. Quand c'est fini, tape `/reload-plugins` puis Entrée. Tu peux aussi simplement ouvrir une nouvelle conversation.
-6. C'est tout : la bande Quinquet apparaît juste au-dessus de la barre de saisie, avec la mascotte en haut.
+6. C'est tout : la bande Quinquet apparaît juste au-dessus de la barre de saisie, avec la mascotte dans sa petite bulle, juste à droite.
 
 ### Les autres méthodes
 
@@ -91,13 +91,14 @@ claude plugin uninstall quinquet@quinquet
 
 | Partie | Ce que ça fait |
 | --- | --- |
-| Mascotte | Quinquet est en haut de la bande. Sa flamme et sa tête changent avec ton utilisation, et il te dit en une phrase où tu en es |
+| Mascotte | Quinquet a sa petite bulle à lui, juste à droite de la bande, hors du cadre des chiffres, et tournée vers elle. Sa flamme et sa tête changent avec ton utilisation, et il te dit en un mot où tu en es |
 | Limites | Limite 5 h et limite hebdo : jauge, pourcentage et heure de réinitialisation, visibles sans cliquer |
 | Contexte | Jauge qui change de couleur **et** de mot (large, se remplit, presque plein). Un bouton **Compacter** apparaît dès 70 % |
 | Petits chiffres | Coût estimé, cache, durée de la session. Une explication en clair au survol |
 | Raccourcis | Continuer, Plus simple, Résumer, Vérifier, Faire un plan, Lancer les tests, Copier la réponse. Ils écrivent dans la barre **sans envoyer** |
 | Favoris | Écris un prompt une fois, il devient un bouton (8 au maximum) |
 | Git | Ta branche, les fichiers à valider, les commits à pousser |
+| Disposition | **Chaque module se déplace** : à gauche, à droite, sur la ligne du dessus ou du dessous. Retire ce qui ne te sert pas, remets-le en un clic depuis « Retirés » |
 | Profils | Enregistre ta config (« Profil 1 » ou le nom de ton choix), recharge-la en un clic, mets-en une par défaut |
 | Synchro | Un changement fait dans une conversation arrive dans les autres en moins de 30 secondes |
 | Alertes | Une notification, une seule fois : contexte à 80 %, limite à 90 %, cache qui va expirer |
@@ -110,7 +111,18 @@ claude plugin uninstall quinquet@quinquet
   <img src="docs/moods.svg" alt="Les quatre humeurs de Quinquet : en attente, tout roule sous 60 %, ça chauffe entre 60 et 85 %, doucement au-delà de 85 %" width="100%">
 </p>
 
-Quinquet surveille d'abord tes limites, puis le contexte. Sa flamme devient orange dès 60 % et rouge dès 85 %, et il cligne des yeux de temps en temps. Tu peux le masquer dans **Réglages > Afficher > Mascotte**.
+Quinquet surveille d'abord tes limites, puis le contexte. Sa flamme devient orange dès 60 % et rouge dès 85 %, et il cligne des yeux de temps en temps. Il parle depuis une petite bulle à lui, juste à droite de la bande, en dehors du cadre des chiffres, sa pointe tournée vers elle. À cet endroit, l'app n'affiche pas d'image : la lampe y est redessinée en petits blocs de couleur, à partir du même dessin. Dans **Réglages > Mascotte**, tu peux aussi la mettre **dans la bande, en haut à droite**, avec son dessin d'origine et sa phrase complète, ou la **masquer**.
+
+### Mets chaque module où tu veux
+
+Ouvre **Réglages**, puis la partie **Disposition**. Chaque ligne de la bande y est listée avec ses modules : limite 5 h, limite hebdo, contexte, coût, cache, session, raccourcis, favoris, Git, et les boutons Thème et réglages.
+
+1. Clique sur un module : il s'allume, dans la liste et dans la bande.
+2. Utilise **◀ Avant** et **Après ▶** pour le décaler sur sa ligne, **▲ Ligne du dessus** et **▼ Ligne du dessous** pour le changer de ligne (une nouvelle ligne s'ouvre en haut ou en bas si besoin).
+3. **Retirer de la bande** le range dans **Retirés**. Un clic sur **+ Cache** (par exemple) le remet à sa place.
+4. **Disposition d'origine** remet tout comme au premier jour.
+
+Ta disposition est gardée pour les prochaines sessions et rangée dans tes profils. Seuls les boutons Thème et réglages ne se retirent pas, pour que tu aies toujours un chemin vers les réglages.
 
 ### Sept thèmes
 
@@ -167,7 +179,8 @@ Les détails sont dans [SECURITY.md](SECURITY.md) et [PRIVACY.md](PRIVACY.md).
 ```
 .claude-plugin/   manifeste, catalogue d'installation, icône
 hooks/            le plugin : register.tsx (branchements), band.tsx (la bande),
-                  mascot.ts (la mascotte), state.ts (réglages et profils),
+                  mascot.ts (la mascotte), layout.ts (la disposition),
+                  state.ts (réglages et profils),
                   themes.ts (les thèmes), format.ts, actions.ts, look.ts
 types/            types de l'état
 tests/            tests (claude plugin test .)
@@ -204,7 +217,8 @@ Quinquet est un projet indépendant. Il n'est ni créé, ni approuvé, ni souten
 
 - your **5-hour and weekly limits**, each with a gauge, a percentage and the reset time;
 - the **context**, with a Compact button from 70 %, plus the cost, cache and session time;
-- **Quinquet**, a little lamp mascot whose flame and face react to your usage;
+- **Quinquet**, a little lamp mascot in a small speech bubble of its own, right of the band, whose flame and face react to your usage;
+- a **layout you choose**: move every module left, right, up or down a row, take it off the band and put it back in one click;
 - **seven themes**, saved **profiles** with a default one, **one-click shortcuts**, favourite prompts, Git status, gentle alerts and right-click helpers.
 
 **Install in two minutes.** Open the Claude app, go to the **Code** tab, open any conversation and send:
